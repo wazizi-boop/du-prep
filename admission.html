@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14463a">
+<title>Admission Prep Dashboard</title>
+<style>
+:root{--bg:#eef1ee;--card:#fff;--ink:#15221c;--mut:#5f6e66;--line:#dce3de;--acc:#14463a;--onacc:#fff;--accbg:#e0eee6;--warn:#8a5a0a;--warnbg:#fbf0d8;--bad:#a23b32;--badbg:#f8e2df;--good:#1f7a52;--phy:#1f5f9e;--chem:#a2670c;--bio:#26784f;--math:#6a41b8;--mix:#4b5563;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1411;--card:#18211c;--ink:#e6ece8;--mut:#9aa9a0;--line:#26332c;--acc:#6bc99d;--onacc:#0b1711;--accbg:#1b2f26;--warn:#e2ac4e;--warnbg:#332a10;--bad:#f09086;--badbg:#3a1e1b;--good:#78d6a4;--phy:#76b4ee;--chem:#e2ac4e;--bio:#78d6a4;--math:#b9a0f2;--mix:#a3b0bd}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding:0 12px 120px}
+.top{position:sticky;top:0;z-index:6;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 0 8px}
+.top h1{font-size:17px;margin:0}
+.top .sub{font-size:13px;color:var(--mut)}
+.icon{border:1px solid var(--line);background:var(--card);color:var(--ink);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.nav button{border:0;background:none;color:var(--mut);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;border-radius:12px;cursor:pointer}
+.nav button.on{color:var(--acc);font-weight:700;background:var(--accbg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.card.hero{border:0;color:#fff;background:var(--hc,var(--acc))}
+.card.warn{background:var(--warnbg);border-color:transparent;color:var(--ink)}
+.card.bad{background:var(--badbg);border-color:transparent}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.mut{color:var(--mut);font-size:14px}
+.hero .mut{color:rgba(255,255,255,.82)}
+h2{font-size:18px;margin:18px 0 6px}
+h3{font-size:16px;margin:0}
+.big{font-size:26px;font-weight:750;letter-spacing:-.3px;line-height:1.15}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.stat{background:rgba(255,255,255,.16);border-radius:12px;padding:8px;text-align:center}
+.card .stat{background:var(--bg)}
+.stat b{display:block;font-size:19px}
+.stat span{font-size:12px}
+.bar{height:9px;border-radius:99px;background:var(--line);overflow:hidden}
+.hero .bar{background:rgba(255,255,255,.28)}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--bc,var(--acc))}
+.hero .bar i{background:#fff}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:3px;gap:2px;margin:10px 0;overflow-x:auto}
+.seg button{flex:1;min-width:max-content;border:0;background:none;color:var(--mut);font:inherit;font-size:14px;padding:9px 10px;border-radius:11px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:var(--acc);color:var(--onacc);font-weight:650}
+.btn{border:0;background:var(--acc);color:var(--onacc);padding:11px 16px;border-radius:12px;font:inherit;font-weight:650;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.btn.sm{padding:8px 12px;font-size:14px}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.block{display:block;width:100%}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px;width:100%}
+textarea{min-height:76px}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.chip{display:inline-block;font-size:12.5px;padding:2px 9px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--mut);margin:0 4px 4px 0}
+.chip.hi{background:var(--accbg);color:var(--acc);border-color:transparent;font-weight:650}
+.chip.lo{opacity:.8}
+.chip.bad{background:var(--badbg);color:var(--bad);border-color:transparent}
+.chip.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.chip.good{background:var(--accbg);color:var(--good);border-color:transparent}
+.sec{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px}
+.sec b{font-size:15px}
+.task{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--sc);border-radius:14px;padding:12px;margin:7px 0}
+.task.done{opacity:.55}
+.task.done .tt{text-decoration:line-through}
+.task input[type=checkbox]{width:26px;height:26px;accent-color:var(--acc);margin:1px 0 0;flex:0 0 auto;padding:0}
+.tb{flex:1;min-width:0}
+.tt{font-weight:620;font-size:15.5px;cursor:pointer}
+.td{font-size:14px;color:var(--mut);margin:6px 0}
+.acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.acts select{width:auto;padding:8px;font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .h{font-size:12px;text-align:center;color:var(--mut);padding:4px 0}
+.cell{position:relative;aspect-ratio:1/1.08;border:1px solid var(--line);background:var(--card);border-radius:11px;padding:4px 3px;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.cell.off{opacity:.3;pointer-events:none;background:transparent}
+.cell b{font-size:14px}
+.cell .sb{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:1px 6px;background:var(--sc)}
+.cell .ex{position:absolute;top:2px;right:3px;font-size:9px;font-weight:800;color:var(--bad)}
+.cell .mb{width:80%;height:4px;border-radius:9px;background:var(--line);overflow:hidden}
+.cell .mb i{display:block;height:100%;background:var(--good)}
+.cell.today{outline:2px solid var(--acc)}
+.cell.sel{background:var(--accbg)}
+.cell .od{position:absolute;top:3px;left:4px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+.hb{display:grid;grid-template-columns:110px 1fr 46px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.hb span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb span:last-child{text-align:right;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:8px}
+.bars div{flex:1;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:2px}
+.bl{display:flex;gap:6px;font-size:12px;color:var(--mut)}.bl span{flex:1;text-align:center}
+.mini{position:fixed;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:8;background:var(--acc);color:var(--onacc);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;max-width:736px;margin:0 auto}
+.mini button{border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:700;background:var(--onacc);color:var(--acc);cursor:pointer}
+details{margin:6px 0}summary{cursor:pointer;font-weight:620;padding:6px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:7px 5px;border-bottom:1px solid var(--line);text-align:left}
+pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);padding:10px;border-radius:10px;font-size:12.5px;overflow:auto}
+.clock{font-size:34px;font-weight:750;font-variant-numeric:tabular-nums;text-align:center;margin:8px 0}
+ul.l{margin:6px 0 6px 18px;padding:0}ul.l li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"></div></div>
+<script>
+(function(){'use strict';
+/* ====== OPTIONAL: paste your Supabase values here (anon/public key ONLY, never the service_role key) ====== */
+const SUPABASE_URL='';
+const SUPABASE_ANON_KEY='';
+/* ================= STORAGE ================= */
+const KS='du2-state',KC='du2-cfg',KP='du2-prev',KOLD='du-dash-v1';
+const Mem={};
+const LS={ok:false,
+ init(){try{window.localStorage.setItem('__t','1');window.localStorage.removeItem('__t');this.ok=true;}catch(e){this.ok=false;}},
+ get(k){if(this.ok){try{return window.localStorage.getItem(k);}catch(e){}}return Mem[k]||null;},
+ set(k,v){Mem[k]=v;if(!this.ok)return;try{window.localStorage.setItem(k,v);}catch(e){this.ok=false;}}};
+LS.init();
+/* ================= DATES ================= */
+const START='2026-12-07',END='2027-01-05';
+const pad=n=>String(n).padStart(2,'0');
+const toKey=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=k=>{const a=k.split('-').map(Number);return new Date(Date.UTC(a[0],a[1]-1,a[2]));};
+const addDays=(k,n)=>{const d=parse(k);d.setUTCDate(d.getUTCDate()+n);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());};
+const diff=(a,b)=>Math.round((parse(a)-parse(b))/864e5);
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const fmt=k=>{const d=parse(k);return DOW[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()];};
+const fmtS=k=>{const d=parse(k);return d.getUTCDate()+' '+MON[d.getUTCMonth()];};
+const DAYS=[];for(let d=START;d<=END;d=addDays(d,1))DAYS.push(d);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtM=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(r?h+'h '+r+'m':h+'h'):r+'m';};
+const r1=x=>Math.round(x*10)/10;
+/* ================= SUBJECTS & DATA ================= */
+const SUB={Physics:{label:'Physics',short:'P',color:'var(--phy)'},Chemistry:{label:'Chemistry',short:'C',color:'var(--chem)'},Math:{label:'Higher Math',short:'M',color:'var(--math)'},Biology:{label:'Biology',short:'B',color:'var(--bio)'},Mixed:{label:'Revision',short:'R',color:'var(--mix)'}};
+const SUBS=['Physics','Chemistry','Math','Biology'];
+const PAPERS={P1:['Physics','Physics 1st Paper'],P2:['Physics','Physics 2nd Paper'],C1:['Chemistry','Chemistry 1st Paper'],C2:['Chemistry','Chemistry 2nd Paper'],M1:['Math','Higher Math 1st Paper'],M2:['Math','Higher Math 2nd Paper'],B1:['Biology','Biology 1st Paper (Botany)'],B2:['Biology','Biology 2nd Paper (Zoology)']};
+const RAW=[
+['P1_PW','P1','Physical World & Measurement',64,0,2,1,2,'Ranked last by score, but units and dimensions form a 41-question cluster and it is your declared backlog. Kept at Tier 2 for that reason (my judgement).',[['Physical quantities, units & dimensions',41,'DU 2']]],
+['P1_VEC','P1','Vectors',118,6,16,4,1,'Rank 2 by score (168). New to you, so it gets two sessions.',[]],
+['P1_DYN','P1','Dynamics',100,3,17,3,2,'17 DU; kinematics and projectile motion feed Newtonian Mechanics and Math-2 mechanics.',[]],
+['P1_NEW','P1','Newtonian Mechanics',176,5,13,5,1,'Rank 1 by score (217); its 72-question cluster is the biggest topic in the paper.',[['Force, impulse, momentum & lift',72,'W 1 · DU 7']]],
+['P1_WEP','P1','Work, Energy & Power',117,6,16,4,1,'Rank 3 (167). Work (42) and Energy (38, with 4 written and 8 DU) clusters.',[['Work',42,'W 1 · DU 4'],['Energy',38,'W 4 · DU 8']]],
+['P1_GRAV','P1','Gravitation',104,7,11,3,2,'7 written questions and a 42-question cluster.',[['Gravitational force & acceleration',42,'W 1 · DU 2']]],
+['P1_PER','P1','Periodic Motion',98,5,17,3,2,'17 DU; the simple pendulum alone is 53 MCQs.',[['Simple pendulum',53,'W 1 · DU 4']]],
+['P1_WAVE','P1','Waves',94,1,16,2,3,'16 DU despite few written questions; progressive-waves cluster (32).',[['Progressive waves',32,'DU 5']]],
+['P1_STR','P1','Structural Properties of Matter',111,0,8,2,3,'No written questions; Young’s modulus cluster (46).',[['Stress, strain & Young’s modulus',46,'DU 5']]],
+['P1_GAS','P1','Ideal Gas & Kinetic Theory',102,1,11,2,4,'No hot-topic cluster supplied; short revision only because of time (my judgement).',[]],
+['P2_CUR','P2','Current Electricity',185,6,24,5,1,'Highest score in Physics 2nd (251) and 24 DU.',[]],
+['P2_THERMO','P2','Thermodynamics',166,8,24,5,1,'Joint-highest DU (24) plus 8 written; score 238.',[]],
+['P2_ATOM','P2','Atomic Models & Nuclear Physics',125,5,21,4,2,'21 DU; third by score.',[]],
+['P2_STAT','P2','Static Electricity',129,4,17,4,2,'129 MCQs and 17 DU.',[]],
+['P2_MOD','P2','Introduction to Modern Physics',112,4,18,3,3,'18 DU; score 160. Selective pack.',[]],
+['P2_SEMI','P2','Semiconductors & Electronics',143,2,11,4,3,'High MCQ count, low DU. Gates and diodes are quick MCQ marks.',[]],
+['P2_GEO','P2','Geometrical Optics',116,3,18,3,3,'18 DU; selective pack.',[]],
+['P2_PHY','P2','Physical Optics',86,0,12,3,4,'No written questions; short revision.',[]],
+['P2_MAG','P2','Magnetic Effects & Magnetism',62,0,8,2,4,'Short revision.',[]],
+['P2_EMI','P2','Electromagnetic Induction & AC',55,0,5,2,4,'Short revision.',[]],
+['P2_ASTRO','P2','Astronomy',25,2,1,1,4,'Lowest return in Physics 2nd.',[]],
+['C1_LAB','C1','Safe Use of Laboratory',27,1,3,1,4,'Only 27 MCQs and 3 DU: lowest return, skim only. (My earlier table gave this chapter much larger numbers; your verified data replaces it.)',[]],
+['C1_QUAL','C1','Qualitative Chemistry',299,11,45,5,1,'Most DU questions (45) and the highest MCQ count in Chemistry 1st. Electron-configuration cluster (53).',[['Electron configuration basics',53,'DU 5']]],
+['C1_BOND','C1','Periodic Properties & Chemical Bonding',295,10,37,5,1,'Hybridisation/VSEPR (63) and periodic-property (60) clusters.',[['Hybridisation, VSEPR & bond angles',63,'DU 10'],['Periodic properties (ionisation energy etc.)',60,'DU 9']]],
+['C1_CHG','C1','Chemical Change',268,18,35,5,1,'Most written questions (18) in Chemistry 1st. pH/pOH (72) and buffer/Henderson (56) clusters.',[['pH and pOH calculations',72,'DU 6'],['Buffers & Henderson equation',56,'DU 4']]],
+['C1_VOC','C1','Vocational Chemistry (কর্মমুখী)',77,5,4,3,3,'Selective: 3★ but only 4 DU.',[]],
+['C2_ORG','C2','Organic Chemistry',591,23,75,5,1,'By far the largest: 75 of 142 DU (61 MCQ + 14 written). New to you, so it is learned selectively.',[['Carbonyl compounds: aldehydes, ketones',71],['Isomerism',63],['Alkanes, alkenes, alkynes',62],['Aromatic hydrocarbons',59],['Organic acids & amines',57],['Organic compounds & homologous series',52]]],
+['C2_QUANT','C2','Quantitative Chemistry',284,10,20,4,1,'Its two biggest topics are #1 and #2 in the whole paper (94 and 83 MCQs). Numerical, so learnable in a short time. DU 20 (all MCQ).',[['Concentration problems',94],['Redox & titration',83],['Acid–base titration',42],['Chemical calculations',35],['Equation-based calculations',23]]],
+['C2_ENV','C2','Environmental Chemistry (incl. gas laws)',205,9,20,4,2,'Gas laws (65) are mostly numerical practice. DU 20 (15 MCQ + 5 written).',[['Atmosphere & gas laws',65],['DO, BOD, COD & acid rain',34],['Acid–base theory',31],['Ideal & real gases',22],['Greenhouse gases, pollutants, heavy metals',17]]],
+['C2_ELEC','C2','Electrochemistry',140,6,22,3,2,'22 DU, more than Environmental (20).',[['Faraday’s laws',43],['Electrolytic cells',26],['Electrode & cell potential',22]]],
+['C2_ECON','C2','Economic Chemistry',53,1,5,2,4,'Lowest-return chapter in Chemistry 2nd; skim only.',[['Chemical industries: glass, cement, tanning',18],['Pollution & pollution control',18],['Natural gas, coal, urea',17]]],
+['M1_DIFF','M1','Differentiation',312,11,30,5,1,'Highest question count in Math 1st (323 total).',[]],
+['M1_INT','M1','Integration',222,6,35,5,1,'Highest DU count in Math 1st (35).',[]],
+['M1_LINE','M1','Straight Line',211,4,29,5,1,'29 DU; learnable with practice.',[]],
+['M1_TRIG','M1','Trigonometry (compound & multiple angles)',123,10,21,4,2,'21 DU and 10 written.',[]],
+['M1_MAT','M1','Matrices & Determinants',119,3,15,4,2,'Your declared backlog; 15 DU.',[]],
+['M1_PNC','M1','Permutation & Combination',109,5,13,4,3,'4★ but time-limited, so a compact pack.',[]],
+['M1_CIRC','M1','Circle',117,0,11,3,3,'No written questions; selective.',[]],
+['M1_FUNC','M1','Functions & Graphs',93,7,14,3,3,'Selective; 7 written.',[]],
+['M1_VEC','M1','Vector',54,2,10,2,3,'Few questions but 10 DU.',[]],
+['M1_TR','M1','Trigonometric Ratios',59,2,3,1,4,'Lowest return in Math 1st.',[]],
+['M2_REAL','M2','Real Numbers & Inequalities',85,4,15,3,2,'Inequality clusters (24 + 14); quick to learn.',[['Inequalities',24],['Absolute-value form',14]]],
+['M2_LP','M2','Linear Programming',9,1,4,1,4,'Lowest return in Math 2nd.',[['Maximum / minimum value',9]]],
+['M2_CPX','M2','Complex Numbers',98,8,9,4,2,'98 MCQs and 8 written.',[['Modulus & argument',22],['Finding roots',22]]],
+['M2_POLY','M2','Polynomials & Polynomial Equations',127,9,14,5,1,'5★; the root-relation cluster alone is 47 MCQs.',[['Relations between roots',47],['Determinant-related problems',20]]],
+['M2_BIN','M2','Binomial Expansion',73,9,13,3,2,'Score 126, level with Real Numbers (127); 9 written. Scheduled as a compact pack because of time.',[['Coefficient of terms with powers of x',32],['Series',8]]],
+['M2_CON','M2','Conics',125,1,16,5,1,'5★; parabola (37) and ellipse (35) clusters.',[['Parabola',37],['Ellipse',35]]],
+['M2_INV','M2','Inverse Trigonometric Functions & Equations',115,8,19,5,1,'5★; value-finding alone is 51 MCQs.',[['Finding values',51],['Quadratic-form expressions',21],['Odd-number-of-terms equations',11]]],
+['M2_STAT','M2','Statics',85,7,16,3,2,'16 DU; angle and resultant clusters.',[['Finding angles',22],['Resultant of two forces (parallelogram law)',19],['Three concurrent forces',16]]],
+['M2_MOT','M2','Motion of Particles in a Plane',61,7,17,4,2,'17 DU; projectile cluster (28). Official chapter MCQ count is 61.',[['Projectile motion',28],['Vertical motion',23],['Laws of motion',15]]],
+['M2_PROB','M2','Measures of Dispersion & Probability',66,8,9,2,3,'8 written; selective.',[['Ball/marble probability',17],['Number probability',13],['Variance, standard deviation, coefficient',9]]],
+['B1_CELL','B1','Cell & its Structure',null,null,180,null,1,'',[],606],
+['B1_DIV','B1','Cell Division',null,null,76,null,2,'DU 76 is mid-range, but it is your declared backlog, so it gets full sessions (my judgement). 170 total across universities.',[],170],
+['B1_CHEM','B1','Cell Chemistry',null,null,64,null,3,'',[],251],
+['B1_MIC','B1','Microbes',null,null,108,null,2,'',[],367],
+['B1_ALG','B1','Algae & Fungi',null,null,67,null,3,'',[],205],
+['B1_BRY','B1','Bryophyta & Pteridophyta',null,null,17,null,4,'',[],87],
+['B1_GYM','B1','Gymnosperms & Angiosperms',null,null,112,null,2,'',[],288],
+['B1_TIS','B1','Tissue & Tissue System',null,null,78,null,3,'',[],209],
+['B1_PHY','B1','Plant Physiology',null,null,160,null,1,'',[],487],
+['B1_REP','B1','Plant Reproduction',null,null,66,null,3,'',[],175],
+['B1_BIOT','B1','Biotechnology',null,null,93,null,2,'',[],299],
+['B1_ECO','B1','Environment, Distribution & Conservation',null,null,72,null,3,'',[],249],
+['B2_CLS','B2','Animal Diversity & Classification',null,null,144,null,1,'',[],391],
+['B2_ANI','B2','Animal Identity (প্রাণীর পরিচিতি)',null,null,140,null,1,'',[],330],
+['B2_DIG','B2','Digestion & Absorption',null,null,153,null,1,'',[],343],
+['B2_BLD','B2','Blood & Circulation',null,null,124,null,1,'',[],303],
+['B2_RES','B2','Respiration & Gas Exchange',null,null,78,null,3,'',[],183],
+['B2_EXC','B2','Excretion',null,null,38,null,4,'',[],121],
+['B2_LOC','B2','Locomotion',null,null,102,null,2,'',[],248],
+['B2_COO','B2','Coordination & Control',null,null,75,null,3,'',[],306],
+['B2_CON','B2','Continuity of Human Life',null,null,56,null,4,'',[],159],
+['B2_IMM','B2','Human Defence (Immunity)',null,null,44,null,4,'',[],125],
+['B2_GEN','B2','Genetics & Evolution',null,null,154,null,1,'',[],345],
+['B2_BEH','B2','Animal Behaviour',null,null,18,null,4,'',[],57]
+];
+const CHAPS=RAW.map(r=>({id:r[0],p:r[1],s:PAPERS[r[1]][0],name:r[2],mcq:r[3],w:r[4],du:r[5],stars:r[6],tier:r[7],why:r[8]||('DU '+r[5]+' · '+r[10]+' total across listed universities.'),topics:r[9],tot:r[10]==null?null:r[10]}));
+const CH={};CHAPS.forEach(c=>CH[c.id]=c);
+const TYPE={lecture:'Lecture',concept:'Concept',mcq:'MCQ',written:'Written',revision:'Revision',mock:'Mock test',handcalc:'Hand-calc',errors:'Error review',mixed:'Timed MCQ',buffer:'Buffer',other:'Task'};
+const FIXED={mixed:1,handcalc:1,errors:1,mock:1,buffer:1};
+const priOf=id=>CH[id]?['','High','Medium','Low','Low'][CH[id].tier]:'Medium';
+const SEED={M1_MAT:'done',B1_CELL:'done',P2_PHY:'done',P1_VEC:'progress',C2_QUANT:'progress',C2_ORG:'progress',P2_MOD:'progress'};
+const STATUS={todo:'Not started',progress:'In progress',done:'Completed',revise:'Needs revision'};
+/* ================= SCHEDULE ================= */
+const TASKS=[],DAYMETA={},BYID={};const cnt={};let ORD=0;
+function addT(date,subj,ch,type,mins,title,detail,pri,x){cnt[date]=(cnt[date]||0)+1;const t=Object.assign({id:date+'-'+cnt[date],date:date,subj:subj,ch:ch||'',type:type,mins:mins,title:title,detail:detail||'',pri:pri||'Medium',ord:++ORD,m:0,w:0},x||{});TASKS.push(t);BYID[t.id]=t;return t;}
+const D_NEW='Read the textbook section, then your coaching sheet. Write the key formulas or rules once in your own words, then close the book and reproduce them. Do not move on until you can explain it without notes.';
+const D_LEC='Watch only the lecture(s) covering this, at 1.25–1.5×. Pause to write each reaction or rule on a card (reagent → product → condition). Skip everything not listed here.';
+const D_REV='Reproduce the formulas, rules and diagrams from memory first, then check your notes. Redo 5 solved examples without looking.';
+const D_MCQ='Chapter-wise MCQs, with DU previous-year questions first. Mark doubtful answers, then review every wrong one before moving on. Log mistakes in Review → Errors.';
+function wDet(ch){const C=CH[ch];if(C&&C.s==='Biology')return 'Write each answer in exam format: definition, a labelled diagram where relevant, and 2–3 key points. About 1 minute per mark.';if(ch==='C2_ORG')return 'Write full conversions with the reagent and condition for each step, plus 2 short reaction-product questions. Include DU previous-year written questions.';return 'Calculator-free: show every step, keep fractions and surds exact, and use log 2 ≈ 0.30 and log 3 ≈ 0.48 where logs appear. Include at least 2 DU previous-year written questions.';}
+function blk(date,ch,c,m,w,topics,mode){
+ const C=CH[ch],s=C.s,p=priOf(ch);
+ if(c){const lec=mode==='lec',rev=mode==='rev';addT(date,s,ch,lec?'lecture':(rev?'revision':'concept'),c,(lec?'Lecture: ':rev?'Revise from memory: ':'Learn: ')+topics,lec?D_LEC:(rev?D_REV:D_NEW),p);}
+ if(m){const n=Math.max(8,Math.round(m*0.8));addT(date,s,ch,'mcq',m,'Solve '+n+' MCQs — '+C.name,D_MCQ,p,{m:n});}
+ if(w){const n=Math.max(1,Math.round(w/10));addT(date,s,ch,'written',w,'Solve '+n+' written '+(n===1?'problem':'problems')+' — '+C.name,wDet(ch),p,{w:n});}
+}
+function maintT(date,s,it,mins){
+ const ch=it[0],rev=it[2]==='rev',C=CH[ch],p=priOf(ch);
+ addT(date,s,ch,rev?'revision':'concept',mins[0],(rev?'Revise: ':'Learn: ')+it[1],rev?D_REV:D_NEW,p);
+ const n=Math.max(8,Math.round(mins[1]*0.8));addT(date,s,ch,'mcq',mins[1],'Solve '+n+' MCQs — '+C.name,D_MCQ,p,{m:n});
+}
+const HC={
+Physics:['Powers of ten and unit conversions: 20 quick questions, e.g. 3×10⁸ ÷ 1.5×10³.','Squares to 20 and square roots by estimation. Estimate first, then pick the closest option.','Series and parallel resistors with simple fractions: 15 problems.','Kinematics with round numbers (v = u + at, v² = u² + 2as): 15 problems.'],
+Chemistry:['Moles and molarity with simple fractions: 15 problems.','pH and pOH using log 2 ≈ 0.30, log 3 ≈ 0.48, log 5 ≈ 0.70: 15 problems.','Dilution (M₁V₁ = M₂V₂) and normality by cross-multiplication: 15 problems.','Electrolysis with round numbers: estimate first, then match the closest option.'],
+Math:['Squares to 30 and cubes to 10 from memory, then 15 fraction simplifications.','Surds and index laws: 20 quick simplifications.','Write 25 standard derivatives and integrals from memory, no notes.','Quadratic roots and discriminants by factorisation: 15 problems.'],
+Biology:['Genetics ratios by hand (3:1, 9:3:3:1, test-cross): 10 problems.','Percentages and simple ratios that appear in Biology MCQs: 10 problems.','Genetics ratios by hand: 10 mixed problems.','Percentages and ratios: 10 problems.']};
+const HCI={Physics:0,Chemistry:0,Math:0,Biology:0,Mixed:0};
+function hcFor(s){const k=SUBS.indexOf(s)<0?SUBS[HCI.Mixed++%4]:s;const L=HC[k];const i=HCI[k]++;return {k:k,t:L[i%L.length]};}
+const MAINT={
+Physics:[['P1_VEC','Vectors: dot and cross products, projections, resolution','rev'],['P1_NEW','Newtonian Mechanics: impulse, momentum, lift, friction','rev'],['P1_WEP','Work, Energy & Power: work done, energy conservation, power','rev'],['P2_PHY','Physical Optics (completed chapter): key results and definitions','rev'],['P2_CUR','Current Electricity: circuits, Kirchhoff’s laws, potentiometer','rev'],['P1_STR','Structural Properties: stress, strain, Young’s modulus (46-question cluster)','new'],['P1_WAVE','Waves: progressive waves and the wave equation (32-question cluster)','new'],['P2_THERMO','Thermodynamics: laws, processes, Carnot cycle','rev'],['P2_MAG','Magnetic Effects of Current: force on a conductor and magnetic fields','new'],['P2_EMI','Electromagnetic Induction & AC: Faraday’s law, Lenz’s law','new'],['P1_GAS','Ideal Gas & Kinetic Theory: gas laws and molecular energy','new'],['P1_PW','Units, dimensions and errors (41-question cluster)','rev']],
+Chemistry:[['C2_QUANT','Quantitative: concentration problems and titration','rev'],['C1_CHG','Chemical Change: pH, pOH and buffers','rev'],['C1_BOND','Hybridisation, VSEPR and bond angles','rev'],['C2_ORG','Organic: IUPAC naming and isomerism','rev'],['C1_QUAL','Qualitative: electron configuration and atomic structure','rev'],['C2_ENV','Gas laws and environmental chemistry','rev'],['C2_ELEC','Electrochemistry: Faraday’s laws and cell potential','rev'],['C2_ORG','Organic reaction cards: carbonyl, acids and amines','rev'],['C1_VOC','Vocational chemistry: skim the headings','new'],['C2_ECON','Economic chemistry: skim the headings','new'],['C1_LAB','Safe use of laboratory: skim the headings','new'],['C2_ORG','Organic conversions: 5 chains from memory','rev']],
+Math:[['M1_MAT','Matrices & Determinants (completed chapter): properties, adjoint, inverse','rev'],['M1_DIFF','Differentiation: standard derivatives and chain rule drills','rev'],['M1_INT','Integration: standard integrals and substitution drills','rev'],['M1_LINE','Straight Line: forms, distance, angle','rev'],['M2_INV','Inverse trigonometry: principal values and identities','rev'],['M2_POLY','Polynomials: root–coefficient relations','rev'],['M2_CON','Conics: parabola and ellipse elements','rev'],['M2_CPX','Complex numbers: modulus, argument, cube roots','rev'],['M1_TRIG','Trigonometry: identities and general solutions','rev'],['M2_REAL','Inequalities and absolute value','rev'],['M2_BIN','Binomial expansion: general term and coefficients','rev'],['M1_VEC','Vector (maths): dot and cross products','rev']],
+Biology:[['B1_CELL','Cell & Its Structure (completed chapter): organelles, membrane, differences table','rev'],['B1_DIV','Cell Division: mitosis vs meiosis table','rev'],['B2_DIG','Digestion & Absorption: enzymes and absorption','rev'],['B2_BLD','Blood & Circulation: blood, heart, cardiac cycle','rev'],['B1_PHY','Plant Physiology: photosynthesis and respiration schemes','rev'],['B2_GEN','Genetics: crosses and DNA basics','rev'],['B2_CLS','Animal classification: phylum comparison table','rev'],['B2_ANI','Animal identity: comparison tables','rev'],['B1_MIC','Microbes: virus and bacteria','rev'],['B1_GYM','Gymnosperms & Angiosperms','rev'],['B1_BIOT','Biotechnology: key techniques','rev'],['B2_COO','Coordination: nervous system and hormones','rev']]};
+const MC={Physics:0,Chemistry:0,Math:0,Biology:0};
+const nextM=s=>{const L=MAINT[s];return L[MC[s]++%L.length];};
+function fixed(date,main,o){
+ if(o.mock){addT(date,'Mixed','','mock',90,'Full mock test: 60 MCQs in 45 min, then written for 45 min','Exam conditions: no phone, no calculator, 0.25 penalty per wrong MCQ. Record it in Review → Mocks straight after.','High',{m:60,w:4});addT(date,'Mixed','','errors',60,'Mock review: every wrong and skipped question','Redo each one without looking at the answer. Log the cause in Review → Errors and tag weak chapters in Review → Mocks.','High');}
+ else{addT(date,'Mixed','','mixed',45,'Timed mixed MCQ set: 40 questions in 30 minutes','Mixed across all four subjects from chapters studied in the last 7 days, 45 s per question. Then 15 minutes on every wrong answer. Skip anything you cannot narrow to two options.','High',{m:40});
+  const h=hcFor(main);addT(date,h.k,'','handcalc',30,'Calculator-free drill ('+SUB[h.k].label+')',h.t+' Write every step; no calculator.','High');}
+ addT(date,'Mixed','','errors',o.mock?30:30,'Error notebook: log and redo','Log every mistake from today with its cause. Redo items that are due and tick them revised.','High');
+ if(o.buffer)addT(date,'Mixed','','buffer',60,'Buffer: catch-up slot','Automatically used by the catch-up system. If nothing is overdue, use it on your weakest chapter.','Low');
+}
+function day(date,main,note,blocks,maint,o){
+ o=o||{};DAYMETA[date]={main:main,note:note,light:!!o.light,mock:!!o.mock};
+ blocks.forEach(b=>blk(date,b[0],b[1],b[2],b[3],b[4],b[5]));
+ if(main!=='Mixed')SUBS.filter(s=>s!==main).forEach(s=>{const it=maint&&maint[s]?maint[s]:nextM(s);maintT(date,s,it,o.maintMins||[25,30]);});
+ if(o.custom)o.custom(date);
+ if(!o.nofixed)fixed(date,main,o);
+}
+/* ---- PHASE 1: DU emergency plan (7–12 Dec) ---- */
+day('2026-12-07','Physics','Physics day: finish Vectors, Newtonian Mechanics, Work-Energy',[
+['P1_VEC',40,35,35,'second half of Vectors: dot product, cross product, projections, area, angle between vectors','new'],
+['P1_NEW',60,35,35,'Newton’s laws, impulse and momentum, collisions, lift (72-question cluster), friction, circular motion','new'],
+['P1_WEP',30,30,0,'work done (42), kinetic and potential energy (38), work–energy theorem','new']],
+{Chemistry:['C1_QUAL','Electron configuration (53-question cluster) and atomic structure','new'],Math:['M1_MAT','Matrices & Determinants (completed): properties, adjoint, inverse, Cramer’s rule','rev'],Biology:['B1_CELL','Cell & Its Structure (completed): organelles, membrane, differences table','rev']},{maintMins:[25,30]});
+day('2026-12-08','Chemistry','Chemistry day: finish Quantitative, Organic essentials, pH and buffers',[
+['C2_QUANT',50,30,40,'second half: concentration problems (94 MCQs), redox and acid–base titration (83 + 42)','new'],
+['C2_ORG',50,30,20,'finish isomerism (63 MCQs), then alkanes, alkenes, alkynes: preparation, Markovnikov addition, ozonolysis','lec'],
+['C1_CHG',30,25,25,'pH and pOH calculations (72), buffers and the Henderson equation (56)','new']],
+{Physics:['P1_NEW','Newtonian Mechanics: redo impulse, momentum and lift problems','rev'],Math:['M1_DIFF','Differentiation: first look at standard derivatives and the chain rule','new'],Biology:['B2_DIG','Digestion & Absorption: system, enzymes, absorption (153 DU)','new']});
+day('2026-12-09','Math','Math day: Differentiation, Integration, Straight Line basics',[
+['M1_DIFF',50,30,50,'limits, standard derivatives, product/quotient/chain rule, tangent and normal, maxima and minima','new'],
+['M1_INT',50,35,45,'standard integrals, substitution, by parts, partial fractions, definite integrals (35 DU)','new'],
+['M1_LINE',30,10,0,'slope forms, distance of a point from a line, angle between lines (29 DU)','new']],
+{Physics:['P2_CUR','Current Electricity: Ohm’s law, series/parallel, Kirchhoff’s laws','new'],Chemistry:['C1_BOND','Hybridisation, VSEPR (63-question cluster) and periodic properties (60)','new'],Biology:['B2_CLS','Animal classification: phylum comparison table (144 DU)','new']});
+day('2026-12-10','Biology','Biology day + full mock',[
+['B1_DIV',50,25,15,'cell cycle, mitosis and meiosis stages, comparison table','new'],
+['B1_PHY',50,30,0,'photosynthesis (light and dark reactions), respiration, transpiration','new'],
+['B2_GEN',40,15,15,'Mendel’s laws, crosses, DNA basics','new']],
+{Physics:['P2_THERMO','Thermodynamics: first law, processes, Carnot','new'],Chemistry:['C2_ORG','Carbonyl compounds: Tollens, Fehling, iodoform, aldol, Grignard (71-question cluster)','new'],Math:['M2_POLY','Polynomials: root–coefficient relations (47-question cluster)','new']},{mock:true,maintMins:[20,25]});
+day('2026-12-11','Mixed','Final revision: light day, stop by 6 pm',[],null,{nofixed:true,custom:function(d){
+ addT(d,'Physics','','revision',40,'Physics formula sheet from memory','Newtonian Mechanics, Work-Energy, Vectors, Current Electricity, Thermodynamics. Then 15 MCQs on your two weakest of these.','High',{m:15});
+ addT(d,'Chemistry','','revision',40,'Chemistry reaction cards and key definitions','Organic reagent → product → condition cards, hybridisation shapes, pH formulas, concentration formulas. Then 15 MCQs.','High',{m:15});
+ addT(d,'Math','','revision',40,'Math derivative and integral table from memory','Standard derivatives, integrals, straight-line forms. Then 10 quick problems by hand.','High');
+ addT(d,'Biology','','revision',40,'Biology diagrams, tables and definitions','Cell, cell division, digestion, classification tables. Then 15 MCQs.','High',{m:15});
+ addT(d,'Mixed','','mixed',45,'Timed hot-topic MCQs: 40 questions in 30 minutes','Mixed set from your error notebook and the highest-frequency topics.','High',{m:40});
+ const h=hcFor('Mixed');addT(d,h.k,'','handcalc',30,'Calculator-free warm-up ('+SUB[h.k].label+')',h.t,'High');
+ addT(d,'Mixed','','errors',45,'Error notebook: final read-through','Read every unresolved item once. Mark the ones you now get right.','High');
+ addT(d,'Mixed','','other',15,'Logistics: admit card, ID, pens, route, bag','Prepare tonight. Stop studying by 18:00 and sleep early.','High');}});
+day('2026-12-12','Mixed','DU Science Unit exam day',[],null,{nofixed:true,custom:function(d){
+ addT(d,'Mixed','','revision',30,'Morning only: one page per subject','Formulas, reaction cards, key definitions. Nothing new. Then go.','High');
+ addT(d,'Mixed','','other',0,'Exam: 60 MCQs / 45 min, then written / 45 min','Skip anything you cannot narrow to two options (−0.25 per wrong MCQ). Minimum marks: MCQ 24, written 12, total 40.','High');}});
+/* ---- PHASE 2: other admission exams (13 Dec – 5 Jan) ---- */
+day('2026-12-13','Chemistry','Recovery day: DU debrief + Organic carbonyl compounds',[
+['C2_ORG',90,45,45,'carbonyl compounds: nomenclature, preparation, nucleophilic addition, Tollens/Fehling/iodoform tests, aldol, Cannizzaro, Grignard','lec']],null,{light:true,maintMins:[15,25],custom:function(d){
+ addT(d,'Mixed','','revision',45,'DU debrief: write down what you remember','List every topic you remember from the DU paper, which sections felt weak, and log them in Review → Notes or Errors. Do not judge your score; use it to aim the next 3 weeks.','High');}});
+day('2026-12-14','Math','Math day: Straight Line, Differentiation applications, Trigonometry',[
+['M1_LINE',50,30,40,'concurrency of lines, area of a triangle, pair of straight lines, bisectors','new'],
+['M1_DIFF',40,30,40,'tangent and normal, maxima and minima, rate of change','rev'],
+['M1_TRIG',40,15,15,'compound and multiple angles, identities, general solutions','new']]);
+day('2026-12-15','Physics','Physics day: Current Electricity and Static Electricity',[
+['P2_CUR',70,40,50,'Ohm’s law, resistivity, Kirchhoff’s laws, Wheatstone bridge, potentiometer, heating effect (24 DU)','new'],
+['P2_STAT',50,35,55,'Coulomb’s law, electric field, Gauss’s law, potential, capacitors','new']]);
+day('2026-12-16','Biology','Biology day: Digestion, Blood & Circulation, Microbes',[
+['B2_DIG',60,35,25,'digestive system, enzymes, absorption, liver and pancreas (153 DU)','new'],
+['B2_BLD',60,35,25,'blood components, clotting, heart, cardiac cycle (124 DU)','new'],
+['B1_MIC',40,20,0,'virus and bacteria structure, reproduction, diseases (108 DU)','new']]);
+day('2026-12-17','Chemistry','Chemistry day: Organic essentials 2',[
+['C2_ORG',60,35,30,'electronic effects, acid/base strength, alkanes, alkenes, alkynes reactions','lec'],
+['C2_ORG',50,30,30,'aromatic hydrocarbons: benzene, electrophilic substitution, directing groups (59 MCQs)','lec'],
+['C2_ORG',35,15,15,'alkyl halides, alcohols, phenols: SN1/SN2, Lucas test, Reimer–Tiemann, Kolbe','lec']]);
+day('2026-12-18','Math','Math (half day) + Mock 1',[
+['M1_INT',40,30,40,'definite integrals, area under curves, mixed methods','rev'],
+['M2_INV',30,20,0,'principal values (51-question cluster) and identities','new']],null,{mock:true,buffer:false,maintMins:[20,20]});
+day('2026-12-19','Physics','Physics day: Thermodynamics and Atomic & Nuclear',[
+['P2_THERMO',80,40,50,'first law, isothermal and adiabatic processes, specific heats, Carnot engine, entropy (24 DU)','new'],
+['P2_ATOM',70,30,30,'Bohr model, spectra, radioactivity, half-life, binding energy (21 DU)','new']]);
+day('2026-12-20','Biology','Biology day: Plant Physiology, Gymnosperms & Angiosperms, Respiration',[
+['B1_PHY',70,40,30,'photosynthesis, respiration, transpiration, mineral nutrition (160 DU)','rev'],
+['B1_GYM',50,25,15,'characteristics, life cycles, classification (112 DU)','new'],
+['B2_RES',45,25,0,'respiratory organs and gas transport (78 DU)','new']],null,{buffer:true});
+day('2026-12-21','Math','Math day: Polynomials and Inverse Trigonometry',[
+['M2_POLY',70,40,60,'root–coefficient relations (47), determinant problems, remainder and factor theorems','new'],
+['M2_INV',50,30,50,'expressions and equations (51 + 21 + 11 question clusters)','new']]);
+day('2026-12-22','Chemistry','Chemistry day: Organic acids & amines, conversions, Qualitative',[
+['C2_ORG',60,35,30,'organic acids and amines (57 MCQs): acidity order, esters, amides, amine basicity','lec'],
+['C2_ORG',20,15,50,'conversions workshop: 15 conversion chains from your reaction cards','rev'],
+['C1_QUAL',50,25,15,'electron configuration (53), atomic structure, quantum numbers','new']]);
+day('2026-12-23','Biology','Biology (half day) + Mock 2',[
+['B2_GEN',50,25,25,'DNA, replication, transcription, translation, mutation, evolution (154 DU)','new'],
+['B2_CLS',30,20,0,'phylum comparison table','rev']],null,{mock:true,maintMins:[20,20]});
+day('2026-12-24','Math','Math day: Conics and Complex Numbers',[
+['M2_CON',70,40,50,'parabola elements (37), ellipse elements (35), standard forms','new'],
+['M2_CPX',50,35,55,'modulus and argument (22), cube roots (22), polar form','new']]);
+day('2026-12-25','Chemistry','Chemistry day: Bonding, periodic properties, Chemical Change',[
+['C1_BOND',70,40,30,'hybridisation and VSEPR (63), periodic trends (60), bond angles','new'],
+['C1_CHG',50,30,50,'pH and pOH (72), buffers (56), equilibrium','rev'],
+['C1_QUAL',0,30,0,'timed MCQs','new']]);
+day('2026-12-26','Physics','Physics day: Semiconductors, Geometrical Optics, Modern Physics',[
+['P2_SEMI',60,40,20,'p-n junction, diodes, transistors, logic gates (143 MCQs)','new'],
+['P2_GEO',70,40,30,'refraction, lenses, mirrors, optical instruments (18 DU)','new'],
+['P2_MOD',30,10,0,'finish the second half of Modern Physics','new']]);
+day('2026-12-27','Biology','Biology day: Animal identity, Tissues, Coordination',[
+['B2_ANI',70,35,25,'the animals in your syllabus: features, systems, comparison tables (140 DU)','new'],
+['B1_TIS',50,30,20,'plant tissues and anatomy (78 DU)','new'],
+['B2_COO',45,25,0,'nervous system and hormones (75 DU)','new']],null,{buffer:true});
+day('2026-12-28','Math','Math (half day) + Mock 3',[
+['M2_MOT',40,25,35,'projectile motion (28), vertical motion (23)','new'],
+['M2_STAT',35,15,0,'angle problems, parallelogram law, three forces','new']],null,{mock:true,maintMins:[20,20]});
+day('2026-12-29','Chemistry','Chemistry day: Environmental, Electrochemistry, Quantitative MCQs',[
+['C2_ENV',60,35,40,'gas laws (65), DO/BOD/COD (34), acid–base theory (31), ideal and real gases (22)','new'],
+['C2_ELEC',55,30,40,'Faraday’s laws (43), electrolytic cells (26), electrode potential (22)','new'],
+['C2_QUANT',0,40,0,'timed concentration and titration MCQs','rev']]);
+day('2026-12-30','Physics','Physics day: Gravitation, Periodic Motion, Dynamics',[
+['P1_GRAV',50,30,40,'law of gravitation, variation of g, escape velocity, satellites (42-question cluster)','new'],
+['P1_PER',50,30,40,'SHM, simple pendulum (53), spring–mass system','new'],
+['P1_DYN',30,30,0,'kinematics and projectile motion','rev']]);
+day('2026-12-31','Biology','Biology day: revision of cell division, digestion, blood + Biotechnology',[
+['B1_DIV',50,30,20,'mitosis vs meiosis comparison','rev'],
+['B2_DIG',40,25,15,'enzymes and absorption','rev'],
+['B2_BLD',35,20,15,'blood, heart, cardiac cycle','rev'],
+['B1_BIOT',30,20,0,'genetic engineering, PCR, tissue culture (93 DU)','new']]);
+day('2027-01-01','Math','Math day: Permutation & Combination, Circle, Functions',[
+['M1_PNC',45,25,40,'nPr/nCr, circular and restricted arrangements','new'],
+['M1_CIRC',45,25,30,'equation of a circle, tangents, chords, position of points','new'],
+['M1_FUNC',40,20,30,'domain, range, inverse, graph sketching','new']]);
+day('2027-01-02','Chemistry','Chemistry (half day) + Mock 4',[
+['C2_ELEC',30,25,25,'Faraday’s laws and cell potential','rev'],
+['C2_QUANT',30,20,20,'concentration and titration','rev']],null,{mock:true,buffer:false,maintMins:[20,20]});
+day('2027-01-03','Biology','Biology day: Coordination, Respiration, Immunity, Locomotion',[
+['B2_COO',50,30,20,'nervous system and hormones','rev'],
+['B2_RES',45,25,0,'respiration and gas exchange','rev'],
+['B2_IMM',40,20,0,'human defence and immunity (44 DU)','new'],
+['B2_LOC',40,30,0,'bones, joints and muscles (102 DU)','new']],null,{buffer:true});
+day('2027-01-04','Math','Math day: Inequalities, Binomial, Probability',[
+['M2_REAL',40,25,35,'inequalities with < or ≤ (24), absolute-value form (14)','new'],
+['M2_BIN',40,25,35,'coefficient of xⁿ (32), general and middle term','new'],
+['M2_PROB',30,20,30,'probability and dispersion','new'],
+['M1_VEC',20,0,0,'dot and cross product revision','new']]);
+day('2027-01-05','Mixed','Final full revision of your weakest chapters',[],null,{nofixed:true,custom:function(d){
+ SUBS.forEach(function(s){addT(d,s,'WEAK:'+s,'revision',60,'Weak-spot repair',D_REV,'High');});
+ addT(d,'Mixed','','revision',45,'Formula, reaction and diagram pass','One page per subject from memory, then check.','High');
+ addT(d,'Mixed','','mixed',45,'Timed mixed MCQ set: 40 questions in 30 minutes','From your error notebook and highest-frequency topics.','High',{m:40});
+ const h=hcFor('Mixed');addT(d,h.k,'','handcalc',30,'Calculator-free drill ('+SUB[h.k].label+')',h.t,'High');
+ addT(d,'Mixed','','errors',45,'Error notebook: final pass','Resolve what you now know; redo the rest.','High');}});
+/* ================= STATE ================= */
+const EX0=()=>[{id:'du',name:'DU Science Unit',short:'DU',date:'2026-12-12'},{id:'gst',name:'GST universities',short:'GST',date:''},{id:'ju',name:'Jahangirnagar University',short:'JU',date:''},{id:'ru',name:'University of Rajshahi',short:'RU',date:''},{id:'cu',name:'University of Chittagong',short:'CU',date:''},{id:'sust',name:'SUST',short:'SUST',date:''},{id:'kuet',name:'KUET',short:'KUET',date:''},{id:'cuet',name:'CUET',short:'CUET',date:''}];
+const defaults=()=>({v:2,rev:0,done:{},skipped:{},moved:{},carry:{},info:{},custom:[],chStatus:{},chNotes:{},dayNotes:{},sessions:[],practice:[],mocks:[],errors:[],exams:EX0(),settings:{targetH:10,override:''},timer:null,lastCatchup:null});
+function norm(o){const d=defaults();const s=Object.assign(d,o||{});s.settings=Object.assign(d.settings,(o&&o.settings)||{});['done','skipped','moved','carry','info','chStatus','chNotes','dayNotes'].forEach(k=>{if(!s[k]||typeof s[k]!=='object')s[k]={};});['custom','sessions','practice','mocks','errors'].forEach(k=>{if(!Array.isArray(s[k]))s[k]=[];});if(!Array.isArray(s.exams)||!s.exams.length)s.exams=EX0();return s;}
+let S=null,FLASH='';
+(function boot(){const j=LS.get(KS);if(j){try{S=norm(JSON.parse(j));}catch(e){S=null;}}
+ if(!S){S=defaults();const old=LS.get(KOLD);if(old){try{const o=JSON.parse(old);let n=0;(o.errors||[]).forEach(e=>{S.errors.push({id:'e'+(++n)+Date.now(),date:e.date||START,subj:CH[e.ch]?CH[e.ch].s:'Mixed',ch:e.ch||'',topic:String(e.text||'').slice(0,70),why:e.type||'',fix:'',revised:!!e.resolved,revCount:e.rev||0});});(o.mocks||[]).forEach(m=>{S.mocks.push({id:'m'+(++n)+Date.now(),name:m.type||'Mock',date:m.date,subj:m.subj||'All subjects',mcq:m.correct,written:'',total:m.score,wrong:m.wrong,weak:[m.weak1,m.weak2].filter(Boolean),note:m.note||''});});Object.keys(o.checkins||{}).forEach(k=>{const h=parseFloat(o.checkins[k].hours);if(h>0)S.sessions.push({id:'s'+(++n)+Date.now(),date:k,subj:'Mixed',ch:'',mins:Math.round(h*60),note:'Imported from earlier dashboard'});});if(n)FLASH='Imported your earlier errors, mocks and study hours.';}catch(e){}}}})();
+function save(){S.rev=Date.now();LS.set(KS,JSON.stringify(S));Cloud.schedulePush();}
+const today=()=>S.settings.override||toKey(new Date());
+const curDay=()=>{const t=today();return t<START?START:(t>END?END:t);};
+/* ================= TASK HELPERS ================= */
+function allTasks(){return TASKS.concat(S.custom).filter(t=>!S.skipped[t.id]).map(t=>Object.assign({},t,{eff:S.moved[t.id]||t.date}));}
+function byId(id){return BYID[id]||S.custom.find(t=>t.id===id);}
+const meta=d=>DAYMETA[d]||{main:'Mixed',note:'',light:false};
+const isExam=d=>S.exams.some(e=>e.date===d);
+const examsOn=d=>S.exams.filter(e=>e.date===d);
+const PS=t=>({High:3,Medium:2,Low:1}[t.pri]||2)*10+({concept:5,lecture:5,written:4,mcq:3,mock:6,revision:2}[t.type]||1);
+const cap=()=>S.settings.targetH*60;
+function resolve(t){const o=Object.assign({},t);if(/^WEAK:/.test(t.ch)){const s=t.ch.split(':')[1];const id=pickWeak(s);o.chId=id;o.title='Weak-spot repair: '+(CH[id]?CH[id].name:SUB[s].label);o.detail='Open Review → Errors for this chapter and redo every open item. Re-solve 10 MCQs you missed and 3 DU questions, then write the formulas or reactions from memory.';}return o;}
+function dayTasks(d){const g=t=>FIXED[t.type]?2:(t.subj===meta(d).main?0:1);return allTasks().filter(t=>t.eff===d).sort((a,b)=>g(a)-g(b)||a.ord-b.ord);}
+function dayStats(d){const ts=allTasks().filter(t=>t.eff===d&&t.type!=='buffer');let p=0,dn=0,n=0,k=0;ts.forEach(t=>{p+=t.mins;n++;if(S.done[t.id]){dn+=t.mins;k++;}});return {planned:p,doneMin:dn,n:n,done:k,pct:p?Math.round(dn/p*100):0};}
+function overdue(){const t0=today();return allTasks().filter(t=>!S.done[t.id]&&t.eff<t0&&t.type!=='buffer').sort((a,b)=>PS(b)-PS(a));}
+function overall(){const ts=allTasks().filter(t=>t.type!=='buffer');let p=0,d=0;ts.forEach(t=>{p+=t.mins;if(S.done[t.id])d+=t.mins;});return {p:p,d:d,pct:p?Math.round(d/p*100):0};}
+function loggedOn(d){let m=S.sessions.filter(s=>s.date===d).reduce((a,s)=>a+s.mins,0);if(S.timer&&toKey(new Date(S.timer.start))===d)m+=Math.floor((Date.now()-S.timer.start)/60000);return m;}
+function nextExam(){const t=today();const l=S.exams.filter(e=>e.date&&e.date>=t).sort((a,b)=>a.date<b.date?-1:1);return l[0]||null;}
+function weakScore(id){const e=S.errors.filter(x=>x.ch===id&&!x.revised).length;const m=S.mocks.reduce((a,k)=>a+((k.weak||[]).indexOf(id)>=0?2:0),0);const pr=practiceBy(id);return e+m+((pr.a>=10&&pr.c/pr.a<0.6)?2:0);}
+function practiceBy(id){let a=0,c=0;S.practice.forEach(p=>{if(p.ch===id&&p.type==='mcq'){a+=p.attempted;c+=p.correct;}});return {a:a,c:c};}
+function pickWeak(s){const cs=CHAPS.filter(c=>c.s===s);const l=cs.slice().sort((a,b)=>weakScore(b.id)-weakScore(a.id)||a.tier-b.tier||(statusOf(a.id)==='done'?1:-1));return (l[0]||{}).id;}
+function chTasks(id){return allTasks().filter(t=>t.ch===id);}
+function statusOf(id){const m=S.chStatus[id];if(m&&m!=='auto')return m;const base=SEED[id]||'todo';const ts=chTasks(id);const lt=ts.filter(t=>t.type==='concept'||t.type==='lecture');let st=base;if(lt.length&&lt.every(t=>S.done[t.id]))st='done';else if(base==='todo'&&ts.some(t=>S.done[t.id]))st='progress';if(st==='done'&&weakScore(id)>=3)st='revise';return st;}
+function chPct(id){const ts=chTasks(id).filter(t=>t.type!=='buffer');if(!ts.length){const s=statusOf(id);return s==='done'?100:s==='progress'?50:0;}const p=ts.reduce((a,t)=>a+t.mins,0),d=ts.filter(t=>S.done[t.id]).reduce((a,t)=>a+t.mins,0);const base=SEED[id]==='done'?25:0;return Math.min(100,Math.round(Math.max(base,d/p*100)));}
+/* ---- catch-up engine ---- */
+function findSlot(t,from,relax){
+ for(let d=from<START?START:from;d<=END;d=addDays(d,1)){
+  if(isExam(d)||(isExam(addDays(d,1))&&t.type!=='revision'))continue;
+  const all=allTasks().filter(x=>x.eff===d&&x.id!==t.id&&x.type!=='buffer');
+  const load=all.reduce((a,x)=>a+x.mins,0);
+  const carried=all.filter(x=>S.moved[x.id]===d).reduce((a,x)=>a+x.mins,0);
+  if(!relax&&carried+t.mins>90)continue;
+  if(load+t.mins<=cap())return {d:d,drop:[]};
+  const lows=all.filter(x=>!S.done[x.id]&&x.pri==='Low'&&PS(x)<PS(t)&&x.type!=='mock').sort((a,b)=>PS(a)-PS(b));
+  let l=load;const drop=[];
+  for(const x of lows){if(l+t.mins<=cap())break;l-=x.mins;drop.push(x);}
+  if(l+t.mins<=cap())return {d:d,drop:drop};
+ }
+ return null;
+}
+function skipT(t,why){S.skipped[t.id]=true;S.info[t.id]=why;}
+function placeT(t,slot){S.moved[t.id]=slot.d;S.carry[t.id]=(S.carry[t.id]||0)+1;slot.drop.forEach(x=>skipT(x,'Skipped to make room for higher-priority work'));allTasks().filter(x=>x.eff===slot.d&&x.type==='buffer'&&!S.done[x.id]).forEach(x=>skipT(x,'Buffer used for catch-up'));}
+function catchUp(){
+ const t0=today(),msgs=[];
+ overdue().forEach(t=>{
+  const car=S.carry[t.id]||0;
+  if(FIXED[t.type]&&t.type!=='mock'){skipT(t,'Daily routine task: not carried');msgs.push('Skipped daily routine “'+t.title+'” (not carried).');return;}
+  if(t.pri==='Low'&&car>=1){skipT(t,'Low priority, already carried once');msgs.push('Skipped low-priority “'+t.title+'”.');return;}
+  const s=findSlot(t,t0,t.type==='mock');
+  if(s){placeT(t,s);msgs.push('Moved “'+t.title+'” ('+t.pri+') to '+fmt(s.d)+'.');}
+  else{skipT(t,'No room left in the plan');msgs.push('No room for “'+t.title+'”, so it was skipped.');}
+ });
+ S.lastCatchup={on:t0,msgs:msgs.slice(0,30)};save();return msgs;
+}
+function lighten(d){const ex=S.exams.find(e=>e.date===addDays(d,1));if(!ex)return;let n=0;allTasks().filter(t=>t.eff===d&&!S.done[t.id]&&['concept','lecture','written','mcq'].indexOf(t.type)>=0).forEach(t=>{const s=findSlot(t,addDays(d,2),true);if(s){placeT(t,s);n++;}else skipT(t,'Postponed for exam taper');});S.lastCatchup={on:today(),msgs:['Light revision mode for '+ex.short+': moved '+n+' new-learning task'+(n===1?'':'s')+' to after the exam.']};save();}
+/* ================= CLOUD (Supabase) ================= */
+const Cloud={cfg:{url:SUPABASE_URL,key:SUPABASE_ANON_KEY,session:null},status:'Not connected',timer:null,
+ load(){const j=LS.get(KC);if(j){try{const c=JSON.parse(j);this.cfg=Object.assign(this.cfg,c);}catch(e){}}if(SUPABASE_URL)this.cfg.url=SUPABASE_URL;if(SUPABASE_ANON_KEY)this.cfg.key=SUPABASE_ANON_KEY;if(this.signedIn())this.status='Signed in as '+(this.cfg.session.user&&this.cfg.session.user.email||'user');},
+ persist(){LS.set(KC,JSON.stringify(this.cfg));},
+ ready(){return !!(this.cfg.url&&this.cfg.key);},
+ signedIn(){return !!(this.cfg.session&&this.cfg.session.access_token);},
+ base(){return this.cfg.url.replace(/\/+$/,'');},
+ hdr(tok){const h={'apikey':this.cfg.key,'Content-Type':'application/json'};if(tok)h['Authorization']='Bearer '+tok;return h;},
+ setSession(d){if(d&&d.access_token){this.cfg.session={access_token:d.access_token,refresh_token:d.refresh_token,expires_at:d.expires_at||Math.floor(Date.now()/1000)+(d.expires_in||3600),user:{id:d.user&&d.user.id,email:d.user&&d.user.email}};this.persist();return true;}return false;},
+ async auth(path,body){const r=await fetch(this.base()+path,{method:'POST',headers:this.hdr(),body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.error_description||j.msg||j.message||('HTTP '+r.status));return j;},
+ async signUp(e,p){const j=await this.auth('/auth/v1/signup',{email:e,password:p});if(this.setSession(j)){this.status='Signed in as '+e;await this.sync();return 'Account created and signed in.';}return 'Account created. If email confirmation is on, confirm your email, then tap Sign in.';},
+ async signIn(e,p){const j=await this.auth('/auth/v1/token?grant_type=password',{email:e,password:p});if(!this.setSession(j))throw new Error('Sign-in failed');this.status='Signed in as '+e;await this.sync();return 'Signed in and synced.';},
+ signOut(){this.cfg.session=null;this.persist();this.status='Signed out';},
+ async token(){const s=this.cfg.session;if(!s)throw new Error('Not signed in');if(s.expires_at-60<Date.now()/1000){const j=await this.auth('/auth/v1/token?grant_type=refresh_token',{refresh_token:s.refresh_token});if(!this.setSession(j))throw new Error('Session expired. Sign in again.');}return this.cfg.session.access_token;},
+ async pull(){const tok=await this.token();const r=await fetch(this.base()+'/rest/v1/app_state?select=state,updated_at&limit=1',{headers:this.hdr(tok)});if(!r.ok){const t=await r.text();throw new Error('Read failed ('+r.status+'). Did you run the SQL setup? '+t.slice(0,80));}const a=await r.json();return a[0]||null;},
+ async push(){const tok=await this.token();const h=this.hdr(tok);h['Prefer']='resolution=merge-duplicates,return=minimal';const r=await fetch(this.base()+'/rest/v1/app_state?on_conflict=user_id',{method:'POST',headers:h,body:JSON.stringify({user_id:this.cfg.session.user.id,state:S,updated_at:new Date(S.rev||Date.now()).toISOString()})});if(!r.ok){const t=await r.text();throw new Error('Save failed ('+r.status+'). '+t.slice(0,80));}},
+ async sync(){if(!this.ready()||!this.signedIn())return;try{this.status='Syncing…';draw();const rem=await this.pull();const rms=rem?Date.parse(rem.updated_at):0;if(rem&&rms>(S.rev||0)){LS.set(KP,JSON.stringify(S));S=norm(rem.state);S.rev=rms;LS.set(KS,JSON.stringify(S));this.status='Synced: loaded newer data from the cloud';}else{await this.push();this.status='Synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}}catch(e){this.status='Sync problem: '+e.message;}draw();},
+ schedulePush(){if(!this.ready()||!this.signedIn())return;clearTimeout(this.timer);const me=this;this.timer=setTimeout(async function(){try{await me.push();me.status='Synced '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});}catch(e){me.status='Offline or error: will retry on next change ('+e.message+')';}draw();},2500);}
+};
+Cloud.load();
+/* ================= UI HELPERS ================= */
+const UI={tab:'today',tf:'today',calSel:null,calMonth:null,sub:'Physics',study:'timer',review:'errors',errF:'open',open:{},draft:{},prF:'',reset:false};
+const dv=(id,def)=>UI.draft[id]!==undefined?UI.draft[id]:(def==null?'':def);
+const bar=(p,c)=>'<div class="bar"'+(c?' style="--bc:'+c+'"':'')+'><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></div>';
+const seg=(items,cur,key)=>'<div class="seg">'+items.map(i=>'<button class="'+(cur===i[0]?'on':'')+'" data-act="ui" data-k="'+key+'" data-v="'+i[0]+'">'+i[1]+'</button>').join('')+'</div>';
+const ICON={today:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',subjects:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19V5"/>',study:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',review:'<circle cx="12" cy="12" r="9"/><path d="M9 12l2 2 4-4"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const svg=n=>'<svg viewBox="0 0 24 24">'+ICON[n]+'</svg>';
+function chOpts(sel,subj,none){let h='<option value="">'+(none||'No specific chapter')+'</option>';CHAPS.filter(c=>!subj||subj==='Mixed'||c.s===subj).forEach(c=>{h+='<option value="'+c.id+'"'+(sel===c.id?' selected':'')+'>'+esc(c.name+' ('+PAPERS[c.p][1].replace(' Paper','').replace('Higher Math ','Math ')+')')+'</option>';});return h;}
+function subOpts(sel,mixed){return (mixed?['Physics','Chemistry','Math','Biology','Mixed']:SUBS).map(s=>'<option value="'+s+'"'+(sel===s?' selected':'')+'>'+(s==='Mixed'?'All / mixed':SUB[s].label)+'</option>').join('');}
+function datesOpts(sel){return DAYS.map(d=>'<option value="'+d+'"'+(sel===d?' selected':'')+'>'+fmt(d)+'</option>').join('');}
+/* ================= TASK CARD ================= */
+function taskCard(t0){
+ const t=resolve(t0),done=!!S.done[t.id],open=!!UI.open[t.id],tod=today();
+ const sc=SUB[t.subj]?SUB[t.subj].color:SUB.Mixed.color;const cid=t.chId||t.ch,C=CH[cid];
+ const late=!done&&t.eff<tod;
+ let ch='<span class="chip '+(t.pri==='High'?'hi':t.pri==='Low'?'lo':'')+'">'+t.pri+'</span><span class="chip">'+TYPE[t.type]+'</span><span class="chip">'+fmtM(t.mins)+'</span>';
+ if(C)ch+='<span class="chip">'+esc(C.name)+'</span>';
+ if(late)ch+='<span class="chip bad">Overdue</span>';
+ if(t.eff!==t.date&&!late)ch+='<span class="chip warn">Moved from '+fmtS(t.date)+'</span>';
+ let body='';
+ if(open){body+='<div class="td">'+esc(t.detail)+'</div>';
+  if(C&&(t.type==='concept'||t.type==='lecture'))body+='<div class="td" style="color:var(--acc)">Why: '+esc(C.why)+'</div>';
+  if(!done){body+='<div class="acts"><button class="btn ghost sm" data-act="tmove" data-id="'+t.id+'">Tomorrow</button><select data-chg="tdate" data-id="'+t.id+'"><option value="">Move to…</option>'+datesOpts('')+'</select><button class="btn ghost sm" data-act="tskip" data-id="'+t.id+'">Skip</button></div>';}
+  if(t.custom)body+='<div class="acts"><button class="btn ghost sm" data-act="tdel" data-id="'+t.id+'">Delete</button></div>';}
+ return '<div class="task'+(done?' done':'')+'" style="--sc:'+sc+'"><input type="checkbox" data-chg="toggle" data-id="'+t.id+'" aria-label="Done"'+(done?' checked':'')+'><div class="tb"><div class="tt" data-act="topen" data-id="'+t.id+'">'+esc(t.title)+'</div><div style="margin-top:5px">'+ch+'</div>'+body+'</div></div>';
+}
+function taskList(d,hideDone){
+ const ts=dayTasks(d);if(!ts.length)return '<div class="card mut">No tasks on this day.</div>';
+ const m=meta(d);let h='';const groups=[['Main subject: '+SUB[m.main].label,0],['Maintenance',1],['Daily practice',2]];
+ const g=t=>FIXED[t.type]?2:(t.subj===m.main?0:1);
+ groups.forEach(function(gr){const l=ts.filter(t=>g(t)===gr[1]&&(!hideDone||!S.done[t.id]));if(!l.length)return;if(m.main==='Mixed'&&gr[1]===0)return;const mins=l.reduce((a,t)=>a+t.mins,0);h+='<div class="sec"><b>'+(m.main==='Mixed'&&gr[1]===1?'Tasks':gr[0])+'</b><span class="mut">'+fmtM(mins)+'</span></div>';l.forEach(t=>{h+=taskCard(t);});});
+ return h;
+}
+function addTaskCard(d){
+ return '<details class="card"><summary>+ Add a task to '+fmtS(d)+'</summary><label class="f">Title</label><input id="ad_t" data-draft="1" value="'+esc(dv('ad_t'))+'" placeholder="e.g. Finish Modern Physics second half"><div class="two"><div><label class="f">Subject</label><select id="ad_s" data-draft="1" data-chg="drawdraft">'+subOpts(dv('ad_s','Physics'),true)+'</select></div><div><label class="f">Minutes</label><input id="ad_m" data-draft="1" inputmode="numeric" value="'+esc(dv('ad_m','30'))+'"></div></div><label class="f">Chapter</label><select id="ad_c" data-draft="1">'+chOpts(dv('ad_c'),dv('ad_s','Physics'))+'</select><label class="f">Priority</label><select id="ad_p" data-draft="1">'+['High','Medium','Low'].map(p=>'<option'+(dv('ad_p','Medium')===p?' selected':'')+'>'+p+'</option>').join('')+'</select><div style="margin-top:10px"><button class="btn block" data-act="addtask" data-d="'+d+'">Add task</button></div></details>';
+}
+/* ================= VIEWS ================= */
+function viewToday(){
+ const t=today(),d=curDay(),m=meta(d),st=dayStats(d),od=overdue(),ov=overall(),ne=nextExam();
+ let h='';
+ if(!LS.ok)h+='<div class="card warn"><b>Progress is not being saved in this view.</b><p class="mut" style="margin:6px 0 0">Open this page from your GitHub Pages link in Chrome, or connect Supabase in Settings.</p></div>';
+ if(FLASH){h+='<div class="card warn">'+esc(FLASH)+'</div>';FLASH='';}
+ const ph=d<='2026-12-12'?'Phase 1 · DU Science Unit':'Phase 2 · Other admission exams';
+ const col=SUB[m.main].color;
+ h+='<div class="card hero" style="--hc:'+col+'"><div class="row"><div class="mut">'+fmt(d)+(t<START?' (plan starts '+fmtS(START)+')':'')+' · '+ph+'</div></div>';
+ h+='<div class="big" style="margin-top:6px">'+(m.main==='Mixed'?esc(m.note):SUB[m.main].label+' day')+'</div>';
+ if(m.main!=='Mixed')h+='<div class="mut" style="margin-top:4px">'+esc(m.note)+'</div>';
+ if(ne){const dl=diff(ne.date,t);h+='<div style="margin-top:10px;font-weight:650">'+esc(ne.short)+' exam: '+(dl===0?'today':dl===1?'tomorrow':dl+' days to go')+'</div>';}
+ else h+='<div class="mut" style="margin-top:10px">No upcoming exam date entered. Add dates in Calendar.</div>';
+ h+='<div class="stats"><div class="stat"><b>'+r1(st.planned/60)+'h</b><span>Target</span></div><div class="stat"><b>'+r1(loggedOn(d)/60)+'h</b><span>Logged</span></div><div class="stat"><b>'+st.done+'/'+st.n+'</b><span>Done</span></div><div class="stat"><b>'+od.length+'</b><span>Overdue</span></div></div><div style="margin-top:12px">'+bar(st.pct)+'</div><div class="mut" style="margin-top:6px">Today '+st.pct+'% · Whole plan '+ov.pct+'%</div></div>';
+ S.exams.filter(e=>e.date===d).forEach(e=>{h+='<div class="card bad"><b>'+esc(e.name)+' exam is today.</b> Do the morning skim only, then go. 0.25 off per wrong MCQ, so skip what you cannot narrow to two options.</div>';});
+ S.exams.filter(e=>e.date&&e.date===addDays(d,1)).forEach(e=>{h+='<div class="card warn"><b>'+esc(e.short)+' exam is tomorrow.</b><p class="mut" style="margin:6px 0">Switch to light revision: new-learning tasks move to after the exam.</p><button class="btn sm" data-act="lighten" data-d="'+d+'">Switch today to light revision</button></div>';});
+ if(S.lastCatchup&&S.lastCatchup.on===t&&S.lastCatchup.msgs.length)h+='<div class="card"><b>Plan adjusted today</b><ul class="l">'+S.lastCatchup.msgs.slice(0,6).map(x=>'<li class="mut">'+esc(x)+'</li>').join('')+'</ul></div>';
+ h+=seg([['today','Today'],['overdue','Overdue'+(od.length?' ('+od.length+')':'')],['upcoming','Upcoming'],['done','Done']],UI.tf,'tf');
+ if(UI.tf==='today'){h+=taskList(d,false)+addTaskCard(d);const wk=CHAPS.filter(c=>weakScore(c.id)>=3).sort((a,b)=>weakScore(b.id)-weakScore(a.id)).slice(0,3);if(wk.length)h+='<div class="card warn"><b>Weak spots</b><p class="mut" style="margin:6px 0">'+wk.map(c=>esc(c.name)).join(', ')+'. Do the repair task on 5 Jan, or add one now.</p><button class="btn sm" data-act="repair" data-ch="'+wk[0].id+'">Add 30 min repair for '+esc(wk[0].name)+'</button></div>';}
+ if(UI.tf==='overdue'){
+  if(!od.length)h+='<div class="card">Nothing is overdue. Good.</div>';
+  else{h+='<div class="card"><b>'+od.length+' overdue task'+(od.length===1?'':'s')+'</b><p class="mut" style="margin:6px 0">Nothing moves by itself. Smart catch-up re-checks each task’s priority, then carries high and medium priority work into days with free time, never onto exam days, and skips low-priority work that has no room. Or decide one by one below.</p><button class="btn block" data-act="catchup">Smart catch-up</button></div>';
+   od.forEach(x=>{const car=S.carry[x.id]||0;h+=taskCard(x)+'<div class="mut" style="margin:-3px 4px 6px">'+(x.pri==='Low'?'Suggestion: skip, or carry if you have time.':'Suggestion: carry forward ('+x.pri+' priority).')+(car?' Already carried '+car+'×.':'')+'</div>';});}}
+ if(UI.tf==='upcoming'){for(let i=1;i<=5;i++){const nd=addDays(d,i);if(nd>END)break;const nm=meta(nd),ns=dayStats(nd);h+='<div class="card" data-act="gocal" data-d="'+nd+'" style="cursor:pointer;border-left:5px solid '+SUB[nm.main].color+'"><div class="row"><b>'+fmt(nd)+'</b><span class="mut">'+r1(ns.planned/60)+'h</span></div><div class="mut">'+esc(nm.note)+'</div>'+examsOn(nd).map(e=>'<span class="chip bad">'+esc(e.short)+' exam</span>').join('')+'</div>';}}
+ if(UI.tf==='done'){const dn=allTasks().filter(x=>S.done[x.id]===t||(x.eff===d&&S.done[x.id]));const sk=TASKS.concat(S.custom).filter(x=>S.skipped[x.id]);h+='<div class="sec"><b>Completed today</b><span class="mut">'+dn.length+'</span></div>';dn.forEach(x=>{h+=taskCard(x);});if(!dn.length)h+='<div class="card mut">Nothing completed yet.</div>';if(sk.length){h+='<div class="sec"><b>Skipped</b><span class="mut">'+sk.length+'</span></div>';sk.slice(-10).forEach(x=>{h+='<div class="card row"><div><div>'+esc(x.title)+'</div><div class="mut">'+fmtS(x.date)+' · '+esc(S.info[x.id]||'Skipped')+'</div></div><button class="btn ghost sm" data-act="unskip" data-id="'+x.id+'">Restore</button></div>';});}}
+ return h;
+}
+function viewCalendar(){
+ const t=today(),sel=UI.calSel||curDay();const mon=UI.calMonth||sel.slice(0,7);
+ let h='<h2>Calendar</h2>'+seg([['2026-12','December 2026'],['2027-01','January 2027']],mon,'calMonth');
+ const first=mon+'-01',off=(parse(first).getUTCDay()+6)%7,dim=mon==='2026-12'?31:31;
+ h+='<div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="h">'+x+'</div>').join('');
+ for(let i=0;i<off;i++)h+='<div></div>';
+ for(let n=1;n<=dim;n++){const d=mon+'-'+pad(n),inr=d>=START&&d<=END;
+  if(!inr){h+='<div class="cell off"><b>'+n+'</b></div>';continue;}
+  const m=meta(d),s=dayStats(d),ex=examsOn(d);const hasOd=allTasks().some(x=>x.eff===d&&!S.done[x.id]&&d<t&&x.type!=='buffer');
+  h+='<button class="cell'+(d===t?' today':'')+(d===sel?' sel':'')+'" data-act="calsel" data-d="'+d+'" style="--sc:'+SUB[m.main].color+'">'+(hasOd?'<span class="od"></span>':'')+(ex.length?'<span class="ex">'+esc(ex[0].short)+'</span>':'')+'<b>'+n+'</b><span class="sb">'+SUB[m.main].short+'</span><span class="mb"><i style="width:'+s.pct+'%"></i></span></button>';}
+ h+='</div><div class="mut" style="margin-top:8px">P Physics · C Chemistry · M Math · B Biology · R Revision. Bar = tasks done. Red dot = overdue.</div>';
+ const m=meta(sel),s=dayStats(sel);
+ h+='<div class="card" style="border-left:5px solid '+SUB[m.main].color+'"><div class="row"><h3>'+fmt(sel)+'</h3><span class="chip '+(sel<='2026-12-12'?'hi':'')+'">'+(sel<='2026-12-12'?'Phase 1 · DU':'Phase 2')+'</span></div><div class="mut" style="margin:6px 0">'+esc(m.note)+'</div><div class="mut">Target '+r1(s.planned/60)+'h · '+s.done+'/'+s.n+' tasks · '+s.pct+'%</div>'+examsOn(sel).map(e=>'<div class="chip bad" style="margin-top:6px">'+esc(e.name)+' exam</div>').join('')+'</div>';
+ h+=taskList(sel,false)+addTaskCard(sel);
+ h+='<h2>Exam dates</h2><div class="card"><p class="mut" style="margin:0 0 6px">Only DU (12 Dec) is filled in. Enter the others once they are officially confirmed. Nothing here is guessed.</p>'+S.exams.map(e=>'<label class="f">'+esc(e.name)+'</label><input type="date" data-chg="exdate" data-id="'+e.id+'" value="'+esc(e.date||'')+'">').join('')+'</div>';
+ return h;
+}
+function viewSubjects(){
+ const s=UI.sub;let h='<h2>Subject progress</h2>'+seg(SUBS.map(x=>[x,SUB[x].label]),s,'sub');
+ const cs=CHAPS.filter(c=>c.s===s);const inPlan=cs.filter(c=>chTasks(c.id).length||SEED[c.id]);
+ let cd=0;inPlan.forEach(c=>{if(statusOf(c.id)==='done')cd++;});
+ const ts=allTasks().filter(x=>x.subj===s);const p=ts.reduce((a,x)=>a+x.mins,0),dn=ts.filter(x=>S.done[x.id]).reduce((a,x)=>a+x.mins,0);
+ h+='<div class="card" style="border-left:5px solid '+SUB[s].color+'"><div class="row"><b>'+SUB[s].label+'</b><span class="mut">'+cd+' of '+inPlan.length+' scheduled chapters completed</span></div><div style="margin-top:8px">'+bar(p?dn/p*100:0,SUB[s].color)+'</div><div class="mut" style="margin-top:6px">'+fmtM(dn)+' of '+fmtM(p)+' planned study time done</div></div>';
+ cs.slice().sort((a,b)=>a.tier-b.tier||b.du-a.du).forEach(c=>{
+  const st=statusOf(c.id),pc=chPct(c.id),man=S.chStatus[c.id]&&S.chStatus[c.id]!=='auto',open=UI.open['c'+c.id];
+  const stat=c.mcq!=null?'MCQ '+c.mcq+' · Written '+c.w+' · DU '+c.du:'DU '+c.du+' · Total '+c.tot;
+  h+='<div class="card"><div class="row" data-act="topen" data-id="c'+c.id+'" style="cursor:pointer"><div><b>'+esc(c.name)+'</b><div class="mut">'+PAPERS[c.p][1].replace(' Paper','')+' · '+stat+'</div></div><span class="chip '+(st==='done'?'good':st==='revise'?'bad':st==='progress'?'warn':'')+'">'+STATUS[st]+'</span></div><div style="margin:8px 0 4px">'+bar(pc,SUB[s].color)+'</div><span class="chip '+(c.tier===1?'hi':'')+'">Tier '+c.tier+'</span><span class="chip">'+pc+'%</span>'+(weakScore(c.id)>=3?'<span class="chip bad">Weak spot</span>':'');
+  if(open){const ts2=chTasks(c.id);h+='<p class="mut" style="margin:6px 0">'+esc(c.why)+'</p><label class="f">Status'+(man?' (set by you)':' (automatic)')+'</label><select data-chg="chstatus" data-id="'+c.id+'"><option value="auto">Automatic</option>'+Object.keys(STATUS).map(k=>'<option value="'+k+'"'+(man&&S.chStatus[c.id]===k?' selected':'')+'>'+STATUS[k]+'</option>').join('')+'</select>';
+   h+='<label class="f">Chapter note</label><textarea data-chg="chnote" data-id="'+c.id+'" placeholder="Short note: what to remember, what confuses you">'+esc(S.chNotes[c.id]||'')+'</textarea>';
+   if(ts2.length)h+='<label class="f">Scheduled tasks</label>'+ts2.map(x=>'<div class="mut" style="margin:3px 0">'+(S.done[x.id]?'✓ ':'• ')+fmtS(x.eff)+' · '+esc(x.title)+'</div>').join('');else h+='<p class="mut">Not scheduled in this plan. Add a task from the Calendar if you want to study it.</p>';}
+  h+='</div>';});
+ return h;
+}
+function weekStart(d){const x=parse(d).getUTCDay();return addDays(d,-((x+6)%7));}
+function viewStudy(){
+ let h='<h2>Study</h2>'+seg([['timer','Timer'],['log','Log'],['practice','Practice']],UI.study,'study');
+ const t=today();
+ if(UI.study==='timer'||UI.study==='log'){
+  const ws=weekStart(t);let wk=0;for(let i=0;i<7;i++)wk+=loggedOn(addDays(ws,i));
+  h+='<div class="card"><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><b>'+r1(loggedOn(t)/60)+'h</b><span>Today</span></div><div class="stat"><b>'+r1(wk/60)+'h</b><span>This week</span></div></div><div class="bars">'+[6,5,4,3,2,1,0].map(i=>{const m=loggedOn(addDays(t,-i));return '<div style="height:'+Math.min(100,m/6)+'%" title="'+fmtS(addDays(t,-i))+'"></div>';}).join('')+'</div><div class="bl">'+[6,5,4,3,2,1,0].map(i=>'<span>'+parse(addDays(t,-i)).getUTCDate()+'</span>').join('')+'</div></div>';}
+ if(UI.study==='timer'){
+  if(S.timer){h+='<div class="card"><div class="mut" style="text-align:center">'+SUB[S.timer.subj].label+(S.timer.ch&&CH[S.timer.ch]?' · '+esc(CH[S.timer.ch].name):'')+'</div><div class="clock" id="tclock">'+clock()+'</div><button class="btn bad block" data-act="tstop">Stop and save</button></div>';}
+  else h+='<div class="card"><label class="f">Subject</label><select id="tm_s" data-draft="1" data-chg="drawdraft">'+subOpts(dv('tm_s','Physics'))+'</select><label class="f">Chapter (optional)</label><select id="tm_c" data-draft="1">'+chOpts(dv('tm_c'),dv('tm_s','Physics'))+'</select><div style="margin-top:12px"><button class="btn block" data-act="tstart">Start timer</button></div></div>';}
+ if(UI.study==='log'){
+  h+='<div class="card"><h3>Log a session</h3><div class="two"><div><label class="f">Date</label><input type="date" id="lg_d" data-draft="1" value="'+esc(dv('lg_d',t))+'"></div><div><label class="f">Minutes</label><input id="lg_m" data-draft="1" inputmode="numeric" value="'+esc(dv('lg_m',''))+'" placeholder="e.g. 90"></div></div><label class="f">Subject</label><select id="lg_s" data-draft="1" data-chg="drawdraft">'+subOpts(dv('lg_s','Physics'))+'</select><label class="f">Chapter (optional)</label><select id="lg_c" data-draft="1">'+chOpts(dv('lg_c'),dv('lg_s','Physics'))+'</select><label class="f">Note</label><input id="lg_n" data-draft="1" value="'+esc(dv('lg_n',''))+'"><div style="margin-top:10px"><button class="btn block" data-act="addlog">Save session</button></div></div>';
+  h+='<div class="sec"><b>Recent sessions</b></div>';const l=S.sessions.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,15);if(!l.length)h+='<div class="card mut">No sessions yet.</div>';l.forEach(x=>{h+='<div class="card row"><div><b>'+fmtM(x.mins)+' · '+SUB[x.subj].label+'</b><div class="mut">'+fmtS(x.date)+(x.ch&&CH[x.ch]?' · '+esc(CH[x.ch].name):'')+(x.note?' · '+esc(x.note):'')+'</div></div><button class="btn ghost sm" data-act="dellog" data-id="'+x.id+'">Delete</button></div>';});}
+ if(UI.study==='practice'){
+  let a=0,c=0,wr=0;const bs={};SUBS.forEach(s=>bs[s]={a:0,c:0});S.practice.forEach(p=>{if(p.type==='mcq'){a+=p.attempted;c+=p.correct;if(bs[p.subj]){bs[p.subj].a+=p.attempted;bs[p.subj].c+=p.correct;}}else wr+=p.attempted;});
+  h+='<div class="card"><div class="stats"><div class="stat"><b>'+a+'</b><span>MCQs</span></div><div class="stat"><b>'+c+'</b><span>Correct</span></div><div class="stat"><b>'+(a?Math.round(c/a*100)+'%':'–')+'</b><span>Accuracy</span></div><div class="stat"><b>'+wr+'</b><span>Written</span></div></div>'+SUBS.map(s=>'<div class="hb"><span>'+SUB[s].label+'</span>'+bar(bs[s].a?bs[s].c/bs[s].a*100:0,SUB[s].color)+'<span>'+(bs[s].a?Math.round(bs[s].c/bs[s].a*100)+'%':'–')+'</span></div>').join('')+'</div>';
+  const need=CHAPS.map(x=>({c:x,p:practiceBy(x.id)})).filter(x=>x.p.a>=10&&x.p.c/x.p.a<0.7).sort((x,y)=>x.p.c/x.p.a-y.p.c/y.p.a).slice(0,5);
+  if(need.length)h+='<div class="card warn"><b>Needs improvement</b>'+need.map(x=>'<div style="margin-top:4px">'+esc(x.c.name)+': '+Math.round(x.p.c/x.p.a*100)+'% of '+x.p.a+'</div>').join('')+'</div>';
+  h+='<div class="card"><h3>Log practice</h3><div class="two"><div><label class="f">Date</label><input type="date" id="pr_d" data-draft="1" value="'+esc(dv('pr_d',t))+'"></div><div><label class="f">Type</label><select id="pr_t" data-draft="1" data-chg="drawdraft"><option value="mcq"'+(dv('pr_t','mcq')==='mcq'?' selected':'')+'>MCQ</option><option value="written"'+(dv('pr_t','mcq')==='written'?' selected':'')+'>Written</option></select></div></div><label class="f">Subject</label><select id="pr_s" data-draft="1" data-chg="drawdraft">'+subOpts(dv('pr_s','Physics'))+'</select><label class="f">Chapter</label><select id="pr_c" data-draft="1">'+chOpts(dv('pr_c'),dv('pr_s','Physics'))+'</select><div class="two"><div><label class="f">Attempted</label><input id="pr_a" data-draft="1" inputmode="numeric" value="'+esc(dv('pr_a',''))+'"></div>'+(dv('pr_t','mcq')==='mcq'?'<div><label class="f">Correct</label><input id="pr_k" data-draft="1" inputmode="numeric" value="'+esc(dv('pr_k',''))+'"></div>':'<div></div>')+'</div><label class="f">Topics needing improvement</label><input id="pr_n" data-draft="1" value="'+esc(dv('pr_n',''))+'"><div style="margin-top:10px"><button class="btn block" data-act="addpr">Save</button></div></div>';
+  S.practice.slice().sort((x,y)=>x.date<y.date?1:-1).slice(0,12).forEach(p=>{h+='<div class="card row"><div><b>'+(p.type==='mcq'?p.correct+'/'+p.attempted+' MCQs':p.attempted+' written')+' · '+SUB[p.subj].label+'</b><div class="mut">'+fmtS(p.date)+(p.ch&&CH[p.ch]?' · '+esc(CH[p.ch].name):'')+(p.topics?' · '+esc(p.topics):'')+'</div></div><button class="btn ghost sm" data-act="delpr" data-id="'+p.id+'">Delete</button></div>';});}
+ return h;
+}
+function clock(){if(!S.timer)return '';let s=Math.floor((Date.now()-S.timer.start)/1000);return pad(Math.floor(s/3600))+':'+pad(Math.floor(s%3600/60))+':'+pad(s%60);}
+function viewReview(){
+ let h='<h2>Review</h2>'+seg([['errors','Errors'],['mocks','Mocks'],['notes','Notes']],UI.review,'review');const t=today();
+ if(UI.review==='errors'){
+  const WHY=['Concept gap','Calculation mistake','Silly mistake','Forgot formula or fact','Misread the question','Ran out of time'];
+  h+='<div class="card"><h3>Add to error notebook</h3><label class="f">Subject</label><select id="er_s" data-draft="1" data-chg="drawdraft">'+subOpts(dv('er_s','Physics'))+'</select><label class="f">Chapter</label><select id="er_c" data-draft="1">'+chOpts(dv('er_c'),dv('er_s','Physics'))+'</select><label class="f">Question or topic</label><input id="er_t" data-draft="1" value="'+esc(dv('er_t',''))+'"><label class="f">Why I got it wrong</label><select id="er_w" data-draft="1">'+WHY.map(w=>'<option'+(dv('er_w','Concept gap')===w?' selected':'')+'>'+w+'</option>').join('')+'</select><label class="f">Correct concept or solution</label><textarea id="er_f" data-draft="1">'+esc(dv('er_f',''))+'</textarea><div style="margin-top:10px"><button class="btn block" data-act="adderr">Save error</button></div></div>';
+  h+=seg([['open','Open'],['revised','Revised'],['all','All']],UI.errF,'errF');
+  const l=S.errors.slice().reverse().filter(e=>UI.errF==='all'||(UI.errF==='open'&&!e.revised)||(UI.errF==='revised'&&e.revised));
+  if(!l.length)h+='<div class="card mut">Nothing here yet.</div>';
+  l.forEach(e=>{const due=addDays(e.date,[1,3,7][Math.min(e.revCount||0,2)]);h+='<div class="card"><span class="chip">'+SUB[e.subj].label+'</span>'+(e.ch&&CH[e.ch]?'<span class="chip">'+esc(CH[e.ch].name)+'</span>':'')+(e.revised?'<span class="chip good">Revised</span>':'<span class="chip '+(due<=t?'bad':'')+'">'+(due<=t?'Redo due':'Redo '+fmtS(due))+'</span>')+'<div style="margin:6px 0"><b>'+esc(e.topic)+'</b></div><div class="mut">'+esc(e.why)+(e.fix?' · '+esc(e.fix):'')+'</div><div class="acts">'+(e.revised?'<button class="btn ghost sm" data-act="ereopen" data-id="'+e.id+'">Reopen</button>':'<button class="btn sm" data-act="erev" data-id="'+e.id+'">Revised ✓ ('+(e.revCount||0)+')</button>')+'<button class="btn ghost sm" data-act="edel" data-id="'+e.id+'">Delete</button></div></div>';});}
+ if(UI.review==='mocks'){
+  h+='<div class="card"><h3>Record a mock test</h3><label class="f">Test name</label><input id="mk_n" data-draft="1" value="'+esc(dv('mk_n',''))+'" placeholder="e.g. Full mock 1"><div class="two"><div><label class="f">Date</label><input type="date" id="mk_d" data-draft="1" value="'+esc(dv('mk_d',t))+'"></div><div><label class="f">Subject</label><select id="mk_s" data-draft="1">'+['All subjects','Physics','Chemistry','Biology','Higher Math'].map(x=>'<option'+(dv('mk_s','All subjects')===x?' selected':'')+'>'+x+'</option>').join('')+'</select></div></div><div class="three"><div><label class="f">MCQ score</label><input id="mk_m" data-draft="1" inputmode="decimal" value="'+esc(dv('mk_m',''))+'"></div><div><label class="f">Written</label><input id="mk_w" data-draft="1" inputmode="decimal" value="'+esc(dv('mk_w',''))+'"></div><div><label class="f">Total</label><input id="mk_t" data-draft="1" inputmode="decimal" value="'+esc(dv('mk_t',''))+'" placeholder="auto"></div></div><label class="f">Incorrect MCQ answers (count)</label><input id="mk_i" data-draft="1" inputmode="numeric" value="'+esc(dv('mk_i',''))+'"><label class="f">Weak chapter 1</label><select id="mk_c1" data-draft="1">'+chOpts(dv('mk_c1'),'Mixed')+'</select><label class="f">Weak chapter 2</label><select id="mk_c2" data-draft="1">'+chOpts(dv('mk_c2'),'Mixed')+'</select><label class="f">Notes</label><textarea id="mk_x" data-draft="1">'+esc(dv('mk_x',''))+'</textarea><div style="margin-top:10px"><button class="btn block" data-act="addmock">Save result</button></div></div>';
+  const ms=S.mocks.slice().sort((a,b)=>a.date<b.date?1:-1);
+  if(ms.length>1){const mx=Math.max.apply(null,ms.map(m=>+m.total||0))||1;h+='<div class="card"><h3>Trend</h3>'+ms.slice().reverse().map(m=>'<div class="hb"><span>'+fmtS(m.date)+'</span>'+bar((+m.total||0)/mx*100)+'<span>'+(m.total||0)+'</span></div>').join('')+'</div>';}
+  if(!ms.length)h+='<div class="card mut">No mocks yet. Planned: 10 Dec, 18 Dec, 23 Dec, 28 Dec, 2 Jan.</div>';
+  ms.forEach(m=>{h+='<div class="card"><div class="row"><b>'+esc(m.name||'Mock')+'</b><b>'+esc(m.total)+'</b></div><div class="mut">'+fmtS(m.date)+' · '+esc(m.subj)+' · MCQ '+esc(m.mcq)+' · Written '+esc(m.written)+' · '+esc(m.wrong)+' incorrect</div>'+(m.weak||[]).map(x=>'<span class="chip bad">'+esc(CH[x]?CH[x].name:x)+'</span>').join('')+(m.note?'<div class="td">'+esc(m.note)+'</div>':'')+'<div class="acts"><button class="btn ghost sm" data-act="delmock" data-id="'+m.id+'">Delete</button></div></div>';});}
+ if(UI.review==='notes'){
+  const nd=dv('nt_d',t),nc=dv('nt_c','');
+  h+='<div class="card"><h3>Daily reflection</h3><label class="f">Date</label><input type="date" id="nt_d" data-draft="1" data-chg="drawdraft" value="'+esc(nd)+'"><textarea data-chg="daynote" data-d="'+esc(nd)+'" placeholder="What went well? What blocked you? What changes tomorrow?">'+esc(S.dayNotes[nd]||'')+'</textarea></div>';
+  h+='<div class="card"><h3>Chapter note</h3><select id="nt_c" data-draft="1" data-chg="drawdraft">'+chOpts(nc,'Mixed','Choose a chapter…')+'</select>'+(nc?'<textarea data-chg="chnote" data-id="'+nc+'" placeholder="Short note">'+esc(S.chNotes[nc]||'')+'</textarea>':'')+'</div>';
+  const all=Object.keys(S.chNotes).filter(k=>S.chNotes[k]);if(all.length){h+='<div class="sec"><b>All chapter notes</b></div>';all.forEach(k=>{h+='<div class="card"><b>'+esc(CH[k]?CH[k].name:k)+'</b><div class="mut">'+esc(S.chNotes[k])+'</div></div>';});}}
+ return h;
+}
+function viewSettings(){
+ const c=Cloud.cfg;
+ let h='<h2>Settings</h2><div class="card"><label class="f">Daily focused study target</label><select data-chg="target">'+[8,9,10].map(x=>'<option value="'+x+'"'+(S.settings.targetH===x?' selected':'')+'>'+x+' hours</option>').join('')+'</select><p class="mut" style="margin:8px 0 0">Catch-up never fills a day beyond this. Sleep is assumed 7–8 hours; breaks are not counted.</p></div>';
+ h+='<div class="card"><h3>Cloud sync (Supabase)</h3><p class="mut" style="margin:6px 0">'+esc(Cloud.status)+'</p>';
+ if(!Cloud.ready())h+='<div class="card warn" style="margin:8px 0">Not configured yet. Paste your project URL and anon key below (or at the top of this file). See the setup steps.</div>';
+ h+='<label class="f">Project URL</label><input id="sb_u" data-draft="1" value="'+esc(dv('sb_u',c.url))+'" placeholder="https://xxxx.supabase.co"><label class="f">Anon (public) key</label><input id="sb_k" data-draft="1" value="'+esc(dv('sb_k',c.key))+'" placeholder="eyJ…"><div style="margin-top:8px"><button class="btn ghost sm" data-act="sbsave">Save connection</button></div>';
+ if(Cloud.ready()){if(Cloud.signedIn())h+='<div class="acts" style="margin-top:12px"><button class="btn sm" data-act="sbsync">Sync now</button><button class="btn ghost sm" data-act="sbout">Sign out</button></div>';else h+='<label class="f">Email</label><input type="email" id="sb_e" data-draft="1" value="'+esc(dv('sb_e',''))+'"><label class="f">Password</label><input type="password" id="sb_p" data-draft="1" value="'+esc(dv('sb_p',''))+'"><div class="acts" style="margin-top:10px"><button class="btn sm" data-act="sbin">Sign in</button><button class="btn ghost sm" data-act="sbup">Create account</button></div>';}
+ h+='<details style="margin-top:10px"><summary>Setup steps and SQL</summary><ol class="l"><li>In Supabase, open <b>SQL Editor</b>, paste the SQL below and run it. It only creates a new table; it changes nothing that exists.</li><li>Open <b>Project Settings → API</b>. Copy the <b>Project URL</b> and the <b>anon public</b> key into the boxes above. Never use the service_role key.</li><li>In <b>Authentication → Providers</b> keep Email enabled. If email confirmation is on, confirm your email after creating the account.</li><li>Tap Create account (once), then Sign in on every device.</li></ol><pre>'+esc(SQL)+'</pre></details><p class="mut">Sync keeps the newest copy (last write wins). Do not edit on two devices at the same moment; open the other device and tap Sync now first.</p></div>';
+ h+='<div class="card"><h3>Backup</h3><textarea id="bk" data-draft="1" style="min-height:90px">'+esc(dv('bk',JSON.stringify(S)))+'</textarea><div class="acts" style="margin-top:8px"><button class="btn ghost sm" data-act="bksel">Select all</button><button class="btn sm" data-act="bkimp">Import</button></div></div>';
+ h+='<details class="card"><summary>About the data</summary><ul class="l mut"><li>Question counts come from your verified screenshots. They show how often topics appeared, not what 2026 will ask.</li><li>Math 1st MCQ counts are Total minus Written (my calculation). Math 2nd chapter MCQs add to 844 and written to 62, not your stated 874 and 58. Chemistry 2nd written adds to 49, not 48.</li><li>Biology only has DU counts, so its tiers are my banding of that column.</li><li>Starting statuses come from your messages: Matrices and Cell Structure completed; Vectors, Quantitative and Organic in progress; Physical Optics completed and Modern Physics in progress (from earlier). Change any in Subjects.</li><li>No exam dates except DU are filled in.</li></ul></details>';
+ h+='<div class="card"><label class="f">Pretend today is (testing only)</label><input type="date" data-chg="override" value="'+esc(S.settings.override||'')+'"></div>';
+ h+='<div class="card"><h3>Reset</h3>'+(UI.reset?'<p class="mut">Type RESET to erase all progress on this device.</p><input id="rs" data-draft="1" value="'+esc(dv('rs',''))+'"><div class="acts" style="margin-top:8px"><button class="btn bad sm" data-act="reset">Erase</button><button class="btn ghost sm" data-act="resetx">Cancel</button></div>':'<button class="btn bad sm" data-act="resetq">Reset everything…</button>')+'</div>';
+ return h;
+}
+const SQL="create table if not exists public.app_state (\n  user_id uuid primary key references auth.users(id) on delete cascade,\n  state jsonb not null,\n  updated_at timestamptz not null default now()\n);\nalter table public.app_state enable row level security;\ncreate policy \"own select\" on public.app_state for select using (auth.uid() = user_id);\ncreate policy \"own insert\" on public.app_state for insert with check (auth.uid() = user_id);\ncreate policy \"own update\" on public.app_state for update using (auth.uid() = user_id) with check (auth.uid() = user_id);";
+const VIEWS={today:viewToday,calendar:viewCalendar,subjects:viewSubjects,study:viewStudy,review:viewReview,settings:viewSettings};
+function chrome(){return '<div class="top"><div><h1>Admission Prep</h1><div class="sub">'+fmt(today())+'</div></div><button class="icon" data-act="ui" data-k="tab" data-v="settings" aria-label="Settings">'+svg('gear')+'</button></div>';}
+function nav(){return '<div class="nav">'+[['today','Today'],['calendar','Calendar'],['subjects','Subjects'],['study','Study'],['review','Review']].map(i=>'<button class="'+(UI.tab===i[0]?'on':'')+'" data-act="ui" data-k="tab" data-v="'+i[0]+'">'+svg(i[0])+i[1]+'</button>').join('')+'</div>';}
+function draw(){const y=window.pageYOffset||0;let body;try{body=VIEWS[UI.tab]();}catch(e){body='<div class="card warn"><b>Display error.</b><p>'+esc(e&&e.message)+'</p></div>';}
+ const mini=S.timer?'<div class="mini"><span>'+SUB[S.timer.subj].label+' · <b id="mclock">'+clock()+'</b></span><button data-act="tstop">Stop</button></div>':'';
+ document.getElementById('app').innerHTML=chrome()+body+mini+nav();window.scrollTo(0,y);}
+const render=draw;
+/* ================= EVENTS ================= */
+const num=id=>{const v=UI.draft[id];return v===undefined||v===''||isNaN(+v)?null:+v;};
+const A={
+ ui(el){UI[el.dataset.k]=el.dataset.v;if(el.dataset.k==='tab')window.scrollTo(0,0);draw();},
+ topen(el){const id=el.dataset.id;UI.open[id]=!UI.open[id];draw();},
+ tmove(el){const t=byId(el.dataset.id);if(!t)return;const e=Object.assign({},t,{eff:S.moved[t.id]||t.date});const s=findSlot(e,addDays(today(),1),false)||findSlot(e,addDays(today(),1),true);if(s){placeT(t,s);FLASH='Moved to '+fmt(s.d)+'.';}else{FLASH='No free day left. Use “Move to…” or skip it.';}save();draw();},
+ tskip(el){const t=byId(el.dataset.id);if(t)skipT(t,'Skipped by you');save();draw();},
+ unskip(el){delete S.skipped[el.dataset.id];delete S.info[el.dataset.id];save();draw();},
+ tdel(el){S.custom=S.custom.filter(x=>x.id!==el.dataset.id);delete S.done[el.dataset.id];save();draw();},
+ catchup(){const m=catchUp();FLASH=m.length?'Catch-up done: '+m.length+' task'+(m.length===1?'':'s')+' handled. Details are on the Today tab.':'Nothing to catch up.';UI.tf='today';draw();},
+ lighten(el){lighten(el.dataset.d);draw();},
+ gocal(el){UI.calSel=el.dataset.d;UI.calMonth=el.dataset.d.slice(0,7);UI.tab='calendar';window.scrollTo(0,0);draw();},
+ calsel(el){UI.calSel=el.dataset.d;draw();},
+ addtask(el){const d=el.dataset.d,ti=(UI.draft.ad_t||'').trim();if(!ti){FLASH='Give the task a title.';draw();return;}const s=UI.draft.ad_s||'Physics';S.custom.push({id:'c'+Date.now(),date:d,subj:s,ch:UI.draft.ad_c||'',type:'other',mins:Math.max(5,parseInt(UI.draft.ad_m,10)||30),title:ti,detail:'Added by you.',pri:UI.draft.ad_p||'Medium',ord:1e6+Date.now()%1e6,m:0,w:0,custom:true});['ad_t','ad_c'].forEach(k=>delete UI.draft[k]);FLASH='Task added.';save();draw();},
+ repair(el){const id=el.dataset.ch,C=CH[id];const t={id:'c'+Date.now(),date:today(),subj:C.s,ch:id,type:'revision',mins:30,title:'Repair: '+C.name,detail:'Redo every open error for this chapter, then 10 fresh MCQs and 2 DU questions.',pri:'High',ord:1e6,m:10,w:0,custom:true};const s=findSlot(Object.assign({},t,{eff:t.date}),addDays(today(),1),true);t.date=s?s.d:addDays(today(),1);S.custom.push(t);if(s)placeT(t,s);FLASH='Repair task added on '+fmt(t.date)+'.';save();draw();},
+ tstart(){S.timer={start:Date.now(),subj:UI.draft.tm_s||'Physics',ch:UI.draft.tm_c||''};save();draw();},
+ tstop(){if(!S.timer)return;const m=Math.round((Date.now()-S.timer.start)/60000);if(m>=1)S.sessions.push({id:'s'+Date.now(),date:toKey(new Date(S.timer.start)),subj:S.timer.subj,ch:S.timer.ch,mins:m,note:'Timer'});FLASH=m>=1?'Saved '+fmtM(m)+'.':'Under 1 minute, not saved.';S.timer=null;save();draw();},
+ addlog(){const m=parseInt(UI.draft.lg_m,10);if(!m||m<1){FLASH='Enter the minutes studied.';draw();return;}S.sessions.push({id:'s'+Date.now(),date:UI.draft.lg_d||today(),subj:UI.draft.lg_s||'Physics',ch:UI.draft.lg_c||'',mins:m,note:UI.draft.lg_n||''});['lg_m','lg_n'].forEach(k=>delete UI.draft[k]);FLASH='Session saved.';save();draw();},
+ dellog(el){S.sessions=S.sessions.filter(x=>x.id!==el.dataset.id);save();draw();},
+ addpr(){const a=num('pr_a'),ty=UI.draft.pr_t||'mcq',k=ty==='mcq'?num('pr_k'):0;if(!a||a<1||(ty==='mcq'&&(k==null||k>a))){FLASH='Enter attempted, and correct (cannot exceed attempted).';draw();return;}S.practice.push({id:'p'+Date.now(),date:UI.draft.pr_d||today(),subj:UI.draft.pr_s||'Physics',ch:UI.draft.pr_c||'',type:ty,attempted:a,correct:k||0,topics:UI.draft.pr_n||''});['pr_a','pr_k','pr_n'].forEach(x=>delete UI.draft[x]);FLASH='Saved.';save();draw();},
+ delpr(el){S.practice=S.practice.filter(x=>x.id!==el.dataset.id);save();draw();},
+ adderr(){const tp=(UI.draft.er_t||'').trim();if(!tp){FLASH='Describe the question or topic.';draw();return;}S.errors.push({id:'e'+Date.now(),date:today(),subj:UI.draft.er_s||'Physics',ch:UI.draft.er_c||'',topic:tp,why:UI.draft.er_w||'Concept gap',fix:UI.draft.er_f||'',revised:false,revCount:0});['er_t','er_f'].forEach(k=>delete UI.draft[k]);FLASH='Error saved.';save();draw();},
+ erev(el){const e=S.errors.find(x=>x.id===el.dataset.id);if(e){e.revCount=(e.revCount||0)+1;if(e.revCount>=3){e.revised=true;FLASH='Redone 3 times. Marked revised.';}}save();draw();},
+ ereopen(el){const e=S.errors.find(x=>x.id===el.dataset.id);if(e){e.revised=false;e.revCount=0;}save();draw();},
+ edel(el){S.errors=S.errors.filter(x=>x.id!==el.dataset.id);save();draw();},
+ addmock(){const m=num('mk_m'),w=num('mk_w');if(m==null&&w==null){FLASH='Enter at least the MCQ or written score.';draw();return;}const tot=num('mk_t')!=null?num('mk_t'):((m||0)+(w||0));S.mocks.push({id:'m'+Date.now(),name:UI.draft.mk_n||'Mock',date:UI.draft.mk_d||today(),subj:UI.draft.mk_s||'All subjects',mcq:m==null?'–':m,written:w==null?'–':w,total:tot,wrong:num('mk_i')==null?'–':num('mk_i'),weak:[UI.draft.mk_c1,UI.draft.mk_c2].filter(Boolean),note:UI.draft.mk_x||''});['mk_n','mk_m','mk_w','mk_t','mk_i','mk_c1','mk_c2','mk_x'].forEach(k=>delete UI.draft[k]);FLASH='Mock saved. Weak chapters now count toward repair suggestions.';save();draw();},
+ delmock(el){S.mocks=S.mocks.filter(x=>x.id!==el.dataset.id);save();draw();},
+ sbsave(){Cloud.cfg.url=(UI.draft.sb_u||Cloud.cfg.url||'').trim();Cloud.cfg.key=(UI.draft.sb_k||Cloud.cfg.key||'').trim();Cloud.persist();Cloud.status=Cloud.ready()?'Saved. Now create an account or sign in.':'Not connected';draw();},
+ async sbin(){try{Cloud.cfg.url=(UI.draft.sb_u||Cloud.cfg.url).trim();Cloud.cfg.key=(UI.draft.sb_k||Cloud.cfg.key).trim();Cloud.persist();Cloud.status='Signing in…';draw();FLASH=await Cloud.signIn((UI.draft.sb_e||'').trim(),UI.draft.sb_p||'');delete UI.draft.sb_p;}catch(e){Cloud.status='Sign-in failed: '+e.message;}draw();},
+ async sbup(){try{Cloud.cfg.url=(UI.draft.sb_u||Cloud.cfg.url).trim();Cloud.cfg.key=(UI.draft.sb_k||Cloud.cfg.key).trim();Cloud.persist();Cloud.status='Creating account…';draw();Cloud.status=await Cloud.signUp((UI.draft.sb_e||'').trim(),UI.draft.sb_p||'');delete UI.draft.sb_p;}catch(e){Cloud.status='Sign-up failed: '+e.message;}draw();},
+ sbout(){Cloud.signOut();draw();},
+ sbsync(){Cloud.sync();},
+ bksel(){const b=document.getElementById('bk');if(b){b.focus();b.select();}},
+ bkimp(){try{const o=JSON.parse(UI.draft.bk||'');if(!o||typeof o!=='object'||!o.done)throw new Error('bad');S=norm(o);delete UI.draft.bk;save();FLASH='Backup imported.';}catch(e){FLASH='That backup text could not be read. Paste the full text.';}draw();},
+ resetq(){UI.reset=true;draw();},resetx(){UI.reset=false;delete UI.draft.rs;draw();},
+ reset(){if((UI.draft.rs||'').trim()==='RESET'){S=defaults();UI.draft={};UI.reset=false;save();FLASH='Everything was reset.';}else FLASH='Type RESET exactly to confirm.';draw();}
+};
+const C={
+ toggle(el){const id=el.dataset.id;if(el.checked)S.done[id]=today();else delete S.done[id];save();draw();},
+ tdate(el){const v=el.value;if(!v)return;const t=byId(el.dataset.id);if(t){S.moved[t.id]=v;S.carry[t.id]=(S.carry[t.id]||0)+1;FLASH='Moved to '+fmt(v)+(dayStats(v).planned>cap()?' (that day is already full).':'.');}save();draw();},
+ chstatus(el){S.chStatus[el.dataset.id]=el.value;save();draw();},
+ chnote(el){S.chNotes[el.dataset.id]=el.value;save();},
+ daynote(el){S.dayNotes[el.dataset.d]=el.value;save();},
+ exdate(el){const e=S.exams.find(x=>x.id===el.dataset.id);if(e){e.date=el.value;save();draw();}},
+ target(el){S.settings.targetH=parseInt(el.value,10)||10;save();draw();},
+ override(el){S.settings.override=el.value||'';save();draw();},
+ drawdraft(el){UI.draft[el.id]=el.value;draw();}
+};
+document.addEventListener('click',function(e){const el=e.target.closest('[data-act]');if(el&&A[el.dataset.act])A[el.dataset.act](el,e);});
+document.addEventListener('change',function(e){const el=e.target.closest('[data-chg]');if(el&&C[el.dataset.chg])C[el.dataset.chg](el,e);else if(e.target.dataset&&e.target.dataset.draft)UI.draft[e.target.id]=e.target.value;});
+document.addEventListener('input',function(e){const el=e.target;if(el&&el.dataset&&el.dataset.draft)UI.draft[el.id]=el.value;});
+setInterval(function(){if(S&&S.timer){const a=document.getElementById('tclock'),b=document.getElementById('mclock'),c=clock();if(a)a.textContent=c;if(b)b.textContent=c;}},1000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&Cloud.signedIn())Cloud.sync();});
+if(FLASH===''&&LS.get(KS)===null)save();
+draw();
+if(Cloud.signedIn())Cloud.sync();
+window.__app={S:function(){return S;},UI:UI,A:A,C:C,TASKS:TASKS,DAYS:DAYS,draw:draw,views:VIEWS,dayStats:dayStats,overdue:overdue,catchUp:catchUp,statusOf:statusOf,findSlot:findSlot,allTasks:allTasks,Cloud:Cloud};
+})();
+</script>
+</body>
+</html>
